@@ -73,6 +73,16 @@ def log_call(r, tag=""):
             r.output_tokens, r.thinking_tokens, r.ttft_s, r.total_s, r.cost_usd))
     conn.close()
 
+def calls_by_tag(tag):
+    conn = _db()
+    conn.row_factory = sqlite3.Row
+    cur = conn.execute(
+        "SELECT * FROM llm_calls WHERE tag = ? ORDER BY id ASC", (tag,)
+    )
+    rows = cur.fetchall()
+    conn.close()
+    return rows
+
 def generate(prompt, model="gemini-flash-latest", tag="", config=None):
     start = time.perf_counter()
     ttft, usage, parts = None, None, []

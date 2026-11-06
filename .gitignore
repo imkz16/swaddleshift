@@ -10,3 +10,4 @@ wheels/
 .venv
 .env
 swaddleshift.db
+data/raw_logs/

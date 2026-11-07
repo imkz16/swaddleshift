@@ -2,15 +2,15 @@
 from pydantic import ValidationError
 
 import llm
-from extractor import INSTRUCTIONS, load_notes
-from schemas import ExtractionResult
+from extractor import RULES, load_notes
+from schemas import ExtractionResult, DiaperEvent, FeedingEvent, SleepEvent
 
 ASK = ("Return JSON with keys feedings, sleeps, diapers, clarification_needed, confidence. Each feeding has time_text, time_24h, method, amount, unit, duration_min, notes.")
 
 notes = load_notes("data/raw_logs/notes.txt")
 valid = 0
 for i, note in enumerate(notes, 1):
-    r = llm.generate(f"{INSTRUCTIONS}\n{ASK}\n\nNote:\n{note}", tag="extract-noschema")
+    r = llm.generate(f"{RULES}\n{ASK}\n\nNote:\n{note}", tag="extract-noschema")
     try:
         ExtractionResult.model_validate_json(r.text)
         valid += 1

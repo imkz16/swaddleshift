@@ -119,3 +119,59 @@ def test_older_entries_excluded(tmp_path, monkeypatch):
     all_events = db.recent_events(hours=48, now=base_time)
     assert len(all_events) == 2
 
+
+def test_flag_and_flagged(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "test.db")
+
+    result = make_result(
+        feedings=[
+            FeedingEvent(
+                time_text="2pm",
+                time_24h="14:00",
+                method="breast",
+                amount=None,
+                unit=None,
+                duration_min=10,
+                notes=None,
+            )
+        ]
+    )
+    raw_note = "nursed 10m at 2pm"
+    entry_id = db.save(result, raw_text=raw_note)
+
+    flag_id = db.flag(entry_id, "wrong duration, was 20m")
+    assert isinstance(flag_id, int)
+    assert flag_id > 0
+
+    flagged_rows = db.flagged()
+    assert len(flagged_rows) == 1
+    assert flagged_rows[0]["id"] == flag_id
+    assert flagged_rows[0]["entry_id"] == entry_id
+    assert flagged_rows[0]["note"] == "wrong duration, was 20m"
+    assert flagged_rows[0]["raw_text"] == raw_note
+
+
+def test_recent_entries_ordering(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "test.db")
+
+    base_time = dt.datetime(2026, 11, 7, 12, 0, 0)
+    t_old = base_time - dt.timedelta(hours=25)
+    t_mid = base_time - dt.timedelta(hours=5)
+    t_new = base_time - dt.timedelta(hours=1)
+
+    r_old = make_result(clarification_needed="old")
+    r_mid = make_result(clarification_needed="mid")
+    r_new = make_result(clarification_needed="new")
+
+    id_old = db.save(r_old, raw_text="old note", now=t_old)
+    id_mid = db.save(r_mid, raw_text="mid note", now=t_mid)
+    id_new = db.save(r_new, raw_text="new note", now=t_new)
+
+    entries = db.recent_entries(hours=24, now=base_time)
+    assert len(entries) == 2
+    # Newest first
+    assert entries[0]["id"] == id_new
+    assert entries[0]["raw_text"] == "new note"
+    assert entries[1]["id"] == id_mid
+    assert entries[1]["raw_text"] == "mid note"
+

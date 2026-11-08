@@ -39,6 +39,14 @@ def connect():
                 notes TEXT
             )
         """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS flags (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                entry_id INTEGER NOT NULL REFERENCES entries(id),
+                created_at TEXT NOT NULL,
+                note TEXT NOT NULL
+            )
+        """)
     return conn
 
 
@@ -141,6 +149,59 @@ def recent_events(hours: int = 24, now: dt.datetime | None = None) -> list[dict]
         ORDER BY entries.created_at DESC, events.id ASC
         """,
         (cutoff,),
+    )
+    rows = [dict(r) for r in cur.fetchall()]
+    conn.close()
+    return rows
+
+
+def flag(entry_id: int, note: str, now: dt.datetime | None = None) -> int:
+    """Flag an entry with a note on what was wrong."""
+    now = now or dt.datetime.now()
+    created_at = now.isoformat()
+    conn = connect()
+    with conn:
+        cur = conn.execute(
+            """
+            INSERT INTO flags (entry_id, created_at, note)
+            VALUES (?, ?, ?)
+            """,
+            (entry_id, created_at, note),
+        )
+        flag_id = cur.lastrowid
+    conn.close()
+    return flag_id
+
+
+def recent_entries(hours: int = 24, now: dt.datetime | None = None) -> list[dict]:
+    """Return entries from the last `hours` hours, newest first."""
+    now = now or dt.datetime.now()
+    cutoff = (now - dt.timedelta(hours=hours)).isoformat()
+    conn = connect()
+    cur = conn.execute(
+        """
+        SELECT *
+        FROM entries
+        WHERE created_at >= ?
+        ORDER BY created_at DESC, id DESC
+        """,
+        (cutoff,),
+    )
+    rows = [dict(r) for r in cur.fetchall()]
+    conn.close()
+    return rows
+
+
+def flagged(now: dt.datetime | None = None) -> list[dict]:
+    """Return flags joined with each entry's raw text."""
+    conn = connect()
+    cur = conn.execute(
+        """
+        SELECT flags.*, entries.raw_text
+        FROM flags
+        JOIN entries ON flags.entry_id = entries.id
+        ORDER BY flags.created_at DESC, flags.id DESC
+        """
     )
     rows = [dict(r) for r in cur.fetchall()]
     conn.close()

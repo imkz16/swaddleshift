@@ -1,4 +1,8 @@
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 import llm
 
 text = "\n\n".join(p.read_text() for p in

@@ -1,5 +1,9 @@
 """The same notes with no scheam, just "return JSON" in the prompt."""
+from pathlib import Path
+import sys
 from pydantic import ValidationError
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import llm
 from extractor import RULES, load_notes

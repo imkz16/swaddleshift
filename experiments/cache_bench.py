@@ -1,6 +1,10 @@
 """Day 2: does prompt order decide whether the cache hits?"""
-import time
 from pathlib import Path
+import sys
+import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 import llm
 
 MODEL = "gemini-flash-latest"

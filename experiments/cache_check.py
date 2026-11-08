@@ -1,5 +1,9 @@
-import time
 from pathlib import Path
+import sys
+import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 import llm
 
 GUIDE = "\n\n".join(p.read_text() for p in sorted(Path("data/guidelines").glob("*.md")))

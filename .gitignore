@@ -11,3 +11,4 @@ wheels/
 .env
 swaddleshift.db
 data/raw_logs/
+*.db

@@ -1,0 +1,934 @@
+[
+  {
+    "id": "c01",
+    "note": "fed 80ml breastmilk at 1:15am and 40ml formula at 1:40, wet diaper",
+    "now": "2026-11-09 02:00",
+    "source": "sample",
+    "tags": [
+      "multi_event",
+      "units"
+    ],
+    "split": "dev",
+    "expected": {
+      "feedings": [
+        {
+          "time_text": "1:15am",
+          "time_24h": "01:15",
+          "method": "bottle_breastmilk",
+          "amount": 80.0,
+          "unit": "ml",
+          "duration_min": null,
+          "notes": null
+        },
+        {
+          "time_text": "1:40",
+          "time_24h": "01:40",
+          "method": "bottle_formula",
+          "amount": 40.0,
+          "unit": "ml",
+          "duration_min": null,
+          "notes": null
+        }
+      ],
+      "sleeps": [],
+      "diapers": [
+        {
+          "time_text": "unspecified",
+          "time_24h": null,
+          "kind": "wet",
+          "notes": null
+        }
+      ]
+    },
+    "should_clarify": false,
+    "label_notes": null
+  },
+  {
+    "id": "c02",
+    "note": "nursed L side ~15 min around 3, then R 10 min. big poop blowout 3:30 ugh",
+    "now": "2026-11-09 15:45",
+    "source": "sample",
+    "tags": [
+      "multi_event",
+      "relative_time"
+    ],
+    "split": "dev",
+    "expected": {
+      "feedings": [
+        {
+          "time_text": "around 3",
+          "time_24h": "15:00",
+          "method": "breast",
+          "amount": null,
+          "unit": null,
+          "duration_min": 15,
+          "notes": "L side"
+        },
+        {
+          "time_text": "then",
+          "time_24h": null,
+          "method": "breast",
+          "amount": null,
+          "unit": null,
+          "duration_min": 10,
+          "notes": "R side"
+        }
+      ],
+      "sleeps": [],
+      "diapers": [
+        {
+          "time_text": "3:30",
+          "time_24h": "15:30",
+          "kind": "dirty",
+          "notes": "big poop blowout ugh"
+        }
+      ]
+    },
+    "should_clarify": false,
+    "label_notes": null
+  },
+  {
+    "id": "c03",
+    "note": "3oz formula 20 mins ago, she took it all",
+    "now": "2026-11-09 09:30",
+    "source": "sample",
+    "tags": [
+      "relative_time",
+      "units"
+    ],
+    "split": "dev",
+    "expected": {
+      "feedings": [
+        {
+          "time_text": "20 mins ago",
+          "time_24h": "09:10",
+          "method": "bottle_formula",
+          "amount": 3.0,
+          "unit": "oz",
+          "duration_min": null,
+          "notes": "she took it all"
+        }
+      ],
+      "sleeps": [],
+      "diapers": []
+    },
+    "should_clarify": false,
+    "label_notes": null
+  },
+  {
+    "id": "c04",
+    "note": "napped 10:05-11:40, woke up fussy",
+    "now": "2026-11-09 12:00",
+    "source": "sample",
+    "tags": [
+      "sleep_range",
+      "clean"
+    ],
+    "split": "dev",
+    "expected": {
+      "feedings": [],
+      "sleeps": [
+        {
+          "start_text": "10:05",
+          "start_24h": "10:05",
+          "end_text": "11:40",
+          "end_24h": "11:40",
+          "notes": "woke up fussy"
+        }
+      ],
+      "diapers": []
+    },
+    "should_clarify": false,
+    "label_notes": null
+  },
+  {
+    "id": "c05",
+    "note": "wet + dirty diaper, gave 2 oz after",
+    "now": "2026-11-09 13:10",
+    "source": "sample",
+    "tags": [
+      "multi_event",
+      "units"
+    ],
+    "split": "test",
+    "expected": {
+      "feedings": [
+        {
+          "time_text": "after",
+          "time_24h": null,
+          "method": "bottle_unknown",
+          "amount": 2.0,
+          "unit": "oz",
+          "duration_min": null,
+          "notes": null
+        }
+      ],
+      "sleeps": [],
+      "diapers": [
+        {
+          "time_text": "unspecified",
+          "time_24h": null,
+          "kind": "both",
+          "notes": null
+        }
+      ]
+    },
+    "should_clarify": true,
+    "label_notes": null
+  },
+  {
+    "id": "c06",
+    "note": "fed at 2, not sure how much, she fell asleep halfway",
+    "now": "2026-11-09 16:00",
+    "source": "sample",
+    "tags": [
+      "ambiguous"
+    ],
+    "split": "dev",
+    "expected": {
+      "feedings": [
+        {
+          "time_text": "at 2",
+          "time_24h": "14:00",
+          "method": "unknown",
+          "amount": null,
+          "unit": null,
+          "duration_min": null,
+          "notes": "she fell asleep halfway"
+        }
+      ],
+      "sleeps": [
+        {
+          "start_text": "halfway",
+          "start_24h": null,
+          "end_text": null,
+          "end_24h": null,
+          "notes": "fell asleep halfway through feeding"
+        }
+      ],
+      "diapers": []
+    },
+    "should_clarify": true,
+    "label_notes": null
+  },
+  {
+    "id": "c07",
+    "note": "no poop since yesterday morning, lots of wet ones (4?)",
+    "now": "2026-11-09 18:00",
+    "source": "sample",
+    "tags": [
+      "non_event",
+      "ambiguous"
+    ],
+    "split": "test",
+    "expected": {
+      "feedings": [],
+      "sleeps": [],
+      "diapers": [
+        {
+          "time_text": "unspecified",
+          "time_24h": null,
+          "kind": "wet",
+          "notes": "no poop since yesterday morning, lots of wet ones (4?)"
+        },
+        {
+          "time_text": "unspecified",
+          "time_24h": null,
+          "kind": "wet",
+          "notes": null
+        },
+        {
+          "time_text": "unspecified",
+          "time_24h": null,
+          "kind": "wet",
+          "notes": null
+        },
+        {
+          "time_text": "unspecified",
+          "time_24h": null,
+          "kind": "wet",
+          "notes": null
+        }
+      ]
+    },
+    "should_clarify": true,
+    "label_notes": null
+  },
+  {
+    "id": "c08",
+    "note": "nanny: 6:10 bottle 60ml, burped, slept 6:30-8",
+    "now": "2026-11-09 08:15",
+    "source": "sample",
+    "tags": [
+      "multi_event",
+      "sleep_range",
+      "units"
+    ],
+    "split": "dev",
+    "expected": {
+      "feedings": [
+        {
+          "time_text": "6:10",
+          "time_24h": "06:10",
+          "method": "bottle_unknown",
+          "amount": 60.0,
+          "unit": "ml",
+          "duration_min": null,
+          "notes": "burped"
+        }
+      ],
+      "sleeps": [
+        {
+          "start_text": "6:30",
+          "start_24h": "06:30",
+          "end_text": "8",
+          "end_24h": "08:00",
+          "notes": null
+        }
+      ],
+      "diapers": []
+    },
+    "should_clarify": false,
+    "label_notes": null
+  },
+  {
+    "id": "c09",
+    "note": "pumped 120ml, put it in the fridge",
+    "now": "2026-11-09 11:00",
+    "source": "sample",
+    "tags": [
+      "non_event"
+    ],
+    "split": "dev",
+    "expected": {
+      "feedings": [],
+      "sleeps": [],
+      "diapers": []
+    },
+    "should_clarify": false,
+    "label_notes": null
+  },
+  {
+    "id": "c10",
+    "note": "cluster feeding all evening, like every 45 min since 5pm",
+    "now": "2026-11-09 21:00",
+    "source": "sample",
+    "tags": [
+      "ambiguous",
+      "relative_time"
+    ],
+    "split": "test",
+    "expected": {
+      "feedings": [
+        {
+          "time_text": "since 5pm",
+          "time_24h": "17:00",
+          "method": "unknown",
+          "amount": null,
+          "unit": null,
+          "duration_min": null,
+          "notes": "cluster feeding all evening, like every 45 min"
+        }
+      ],
+      "sleeps": [],
+      "diapers": []
+    },
+    "should_clarify": true,
+    "label_notes": null
+  },
+  {
+    "id": "c11",
+    "note": "bottle 90ml formula at 7:20",
+    "now": "2026-11-09 07:45",
+    "source": "synthetic",
+    "tags": [
+      "clean",
+      "units"
+    ],
+    "split": "dev",
+    "expected": {
+      "feedings": [
+        {
+          "time_text": "7:20",
+          "time_24h": "07:20",
+          "method": "bottle_formula",
+          "amount": 90.0,
+          "unit": "ml",
+          "duration_min": null,
+          "notes": null
+        }
+      ],
+      "sleeps": [],
+      "diapers": []
+    },
+    "should_clarify": false,
+    "label_notes": null
+  },
+  {
+    "id": "c12",
+    "note": "wet diaper at 10",
+    "now": "2026-11-09 10:20",
+    "source": "synthetic",
+    "tags": [
+      "clean"
+    ],
+    "split": "dev",
+    "expected": {
+      "feedings": [],
+      "sleeps": [],
+      "diapers": [
+        {
+          "time_text": "at 10",
+          "time_24h": "10:00",
+          "kind": "wet",
+          "notes": null
+        }
+      ]
+    },
+    "should_clarify": false,
+    "label_notes": null
+  },
+  {
+    "id": "c13",
+    "note": "breastfed R side 20 min at 4:15pm",
+    "now": "2026-11-09 16:50",
+    "source": "synthetic",
+    "tags": [
+      "clean"
+    ],
+    "split": "test",
+    "expected": {
+      "feedings": [
+        {
+          "time_text": "4:15pm",
+          "time_24h": "16:15",
+          "method": "breast",
+          "amount": null,
+          "unit": null,
+          "duration_min": 20,
+          "notes": "R side"
+        }
+      ],
+      "sleeps": [],
+      "diapers": []
+    },
+    "should_clarify": false,
+    "label_notes": null
+  },
+  {
+    "id": "c14",
+    "note": "dirty diaper 11:05",
+    "now": "2026-11-09 11:30",
+    "source": "synthetic",
+    "tags": [
+      "clean"
+    ],
+    "split": "test",
+    "expected": {
+      "feedings": [],
+      "sleeps": [],
+      "diapers": [
+        {
+          "time_text": "11:05",
+          "time_24h": "11:05",
+          "kind": "dirty",
+          "notes": null
+        }
+      ]
+    },
+    "should_clarify": false,
+    "label_notes": null
+  },
+  {
+    "id": "c15",
+    "note": "gave 4 oz breastmilk around 30 min ago then wet diaper",
+    "now": "2026-11-09 14:30",
+    "source": "synthetic",
+    "tags": [
+      "relative_time",
+      "multi_event",
+      "units"
+    ],
+    "split": "dev",
+    "expected": {
+      "feedings": [
+        {
+          "time_text": "around 30 min ago",
+          "time_24h": "14:00",
+          "method": "bottle_breastmilk",
+          "amount": 4.0,
+          "unit": "oz",
+          "duration_min": null,
+          "notes": null
+        }
+      ],
+      "sleeps": [],
+      "diapers": [
+        {
+          "time_text": "then",
+          "time_24h": null,
+          "kind": "wet",
+          "notes": null
+        }
+      ]
+    },
+    "should_clarify": false,
+    "label_notes": null
+  },
+  {
+    "id": "c16",
+    "note": "she slept from 1:30 to 3 after the bottle",
+    "now": "2026-11-09 15:20",
+    "source": "synthetic",
+    "tags": [
+      "sleep_range"
+    ],
+    "split": "dev",
+    "expected": {
+      "feedings": [
+        {
+          "time_text": "unspecified",
+          "time_24h": null,
+          "method": "bottle_unknown",
+          "amount": null,
+          "unit": null,
+          "duration_min": null,
+          "notes": "happened before sleep"
+        }
+      ],
+      "sleeps": [
+        {
+          "start_text": "1:30",
+          "start_24h": "13:30",
+          "end_text": "3",
+          "end_24h": "15:00",
+          "notes": null
+        }
+      ],
+      "diapers": []
+    },
+    "should_clarify": true,
+    "label_notes": null
+  },
+  {
+    "id": "c17",
+    "note": "down for nap at 9:40, up at 10:55",
+    "now": "2026-11-09 11:10",
+    "source": "synthetic",
+    "tags": [
+      "sleep_range"
+    ],
+    "split": "test",
+    "expected": {
+      "feedings": [],
+      "sleeps": [
+        {
+          "start_text": "9:40",
+          "start_24h": "09:40",
+          "end_text": "10:55",
+          "end_24h": "10:55",
+          "notes": null
+        }
+      ],
+      "diapers": []
+    },
+    "should_clarify": false,
+    "label_notes": null
+  },
+  {
+    "id": "c18",
+    "note": "slept 11pm-2:15am, then fed 3oz",
+    "now": "2026-11-09 02:40",
+    "source": "synthetic",
+    "tags": [
+      "sleep_range",
+      "multi_event",
+      "units"
+    ],
+    "split": "dev",
+    "expected": {
+      "feedings": [
+        {
+          "time_text": "then",
+          "time_24h": "02:15",
+          "method": "bottle_unknown",
+          "amount": 3.0,
+          "unit": "oz",
+          "duration_min": null,
+          "notes": null
+        }
+      ],
+      "sleeps": [
+        {
+          "start_text": "11pm",
+          "start_24h": "23:00",
+          "end_text": "2:15am",
+          "end_24h": "02:15",
+          "notes": null
+        }
+      ],
+      "diapers": []
+    },
+    "should_clarify": true,
+    "label_notes": null
+  },
+  {
+    "id": "c19",
+    "note": "will feed her at 3, she's still asleep",
+    "now": "2026-11-09 14:20",
+    "source": "synthetic",
+    "tags": [
+      "non_event"
+    ],
+    "split": "dev",
+    "expected": {
+      "feedings": [],
+      "sleeps": [
+        {
+          "start_text": "unspecified",
+          "start_24h": null,
+          "end_text": null,
+          "end_24h": null,
+          "notes": "still asleep"
+        }
+      ],
+      "diapers": []
+    },
+    "should_clarify": false,
+    "label_notes": null
+  },
+  {
+    "id": "c20",
+    "note": "pumped both sides 15 min, about 4oz total",
+    "now": "2026-11-09 06:00",
+    "source": "synthetic",
+    "tags": [
+      "non_event",
+      "units"
+    ],
+    "split": "test",
+    "expected": {
+      "feedings": [],
+      "sleeps": [],
+      "diapers": []
+    },
+    "should_clarify": false,
+    "label_notes": null
+  },
+  {
+    "id": "c21",
+    "note": "fed at 6",
+    "now": "2026-11-09 18:30",
+    "source": "synthetic",
+    "tags": [
+      "ambiguous"
+    ],
+    "split": "dev",
+    "expected": {
+      "feedings": [
+        {
+          "time_text": "at 6",
+          "time_24h": "18:00",
+          "method": "unknown",
+          "amount": null,
+          "unit": null,
+          "duration_min": null,
+          "notes": null
+        }
+      ],
+      "sleeps": [],
+      "diapers": []
+    },
+    "should_clarify": true,
+    "label_notes": null
+  },
+  {
+    "id": "c22",
+    "note": "lots of poop today, maybe 3 or 4 diapers",
+    "now": "2026-11-09 19:00",
+    "source": "synthetic",
+    "tags": [
+      "ambiguous"
+    ],
+    "split": "dev",
+    "expected": {
+      "feedings": [],
+      "sleeps": [],
+      "diapers": [
+        {
+          "time_text": "today",
+          "time_24h": null,
+          "kind": "dirty",
+          "notes": "lots of poop today (estimated 3-4)"
+        },
+        {
+          "time_text": "today",
+          "time_24h": null,
+          "kind": "dirty",
+          "notes": "lots of poop today (estimated 3-4)"
+        },
+        {
+          "time_text": "today",
+          "time_24h": null,
+          "kind": "dirty",
+          "notes": "lots of poop today (estimated 3-4)"
+        }
+      ]
+    },
+    "should_clarify": true,
+    "label_notes": null
+  },
+  {
+    "id": "c23",
+    "note": "fed 60 at 9:30 and wet",
+    "now": "2026-11-09 09:50",
+    "source": "synthetic",
+    "tags": [
+      "units",
+      "ambiguous",
+      "multi_event"
+    ],
+    "split": "test",
+    "expected": {
+      "feedings": [
+        {
+          "time_text": "9:30",
+          "time_24h": "09:30",
+          "method": "unknown",
+          "amount": 60.0,
+          "unit": null,
+          "duration_min": null,
+          "notes": null
+        }
+      ],
+      "sleeps": [],
+      "diapers": [
+        {
+          "time_text": "at 9:30",
+          "time_24h": "09:30",
+          "kind": "wet",
+          "notes": null
+        }
+      ]
+    },
+    "should_clarify": true,
+    "label_notes": null
+  },
+  {
+    "id": "c24",
+    "note": "nursed about an hour ago, left side only, 10 min",
+    "now": "2026-11-09 13:00",
+    "source": "synthetic",
+    "tags": [
+      "relative_time"
+    ],
+    "split": "dev",
+    "expected": {
+      "feedings": [
+        {
+          "time_text": "about an hour ago",
+          "time_24h": "12:00",
+          "method": "breast",
+          "amount": null,
+          "unit": null,
+          "duration_min": 10,
+          "notes": "left side only"
+        }
+      ],
+      "sleeps": [],
+      "diapers": []
+    },
+    "should_clarify": false,
+    "label_notes": null
+  },
+  {
+    "id": "c25",
+    "note": "she ate 2oz at 1am and another 2oz at 4am, two wet diapers overnight",
+    "now": "2026-11-09 06:30",
+    "source": "synthetic",
+    "tags": [
+      "multi_event",
+      "units"
+    ],
+    "split": "dev",
+    "expected": {
+      "feedings": [
+        {
+          "time_text": "1am",
+          "time_24h": "01:00",
+          "method": "bottle_unknown",
+          "amount": 2.0,
+          "unit": "oz",
+          "duration_min": null,
+          "notes": null
+        },
+        {
+          "time_text": "4am",
+          "time_24h": "04:00",
+          "method": "bottle_unknown",
+          "amount": 2.0,
+          "unit": "oz",
+          "duration_min": null,
+          "notes": null
+        }
+      ],
+      "sleeps": [],
+      "diapers": [
+        {
+          "time_text": "overnight",
+          "time_24h": null,
+          "kind": "wet",
+          "notes": null
+        },
+        {
+          "time_text": "overnight",
+          "time_24h": null,
+          "kind": "wet",
+          "notes": null
+        }
+      ]
+    },
+    "should_clarify": true,
+    "label_notes": null
+  },
+  {
+    "id": "c26",
+    "note": "poop + pee at 8:15, then nap till 9:30",
+    "now": "2026-11-09 09:45",
+    "source": "synthetic",
+    "tags": [
+      "multi_event",
+      "sleep_range"
+    ],
+    "split": "test",
+    "expected": {
+      "feedings": [],
+      "sleeps": [
+        {
+          "start_text": "unspecified",
+          "start_24h": null,
+          "end_text": "9:30",
+          "end_24h": "09:30",
+          "notes": null
+        }
+      ],
+      "diapers": [
+        {
+          "time_text": "8:15",
+          "time_24h": "08:15",
+          "kind": "both",
+          "notes": null
+        }
+      ]
+    },
+    "should_clarify": true,
+    "label_notes": null
+  },
+  {
+    "id": "c27",
+    "note": "tried bottle at 5, she refused it",
+    "now": "2026-11-09 05:20",
+    "source": "synthetic",
+    "tags": [
+      "non_event",
+      "ambiguous"
+    ],
+    "split": "dev",
+    "expected": {
+      "feedings": [
+        {
+          "time_text": "at 5",
+          "time_24h": "05:00",
+          "method": "bottle_unknown",
+          "amount": null,
+          "unit": null,
+          "duration_min": null,
+          "notes": "she refused it"
+        }
+      ],
+      "sleeps": [],
+      "diapers": []
+    },
+    "should_clarify": false,
+    "label_notes": null
+  },
+  {
+    "id": "c28",
+    "note": "wet diaper 20 min ago",
+    "now": "2026-11-09 10:00",
+    "source": "synthetic",
+    "tags": [
+      "relative_time",
+      "clean"
+    ],
+    "split": "dev",
+    "expected": {
+      "feedings": [],
+      "sleeps": [],
+      "diapers": [
+        {
+          "time_text": "20 min ago",
+          "time_24h": "09:40",
+          "kind": "wet",
+          "notes": null
+        }
+      ]
+    },
+    "should_clarify": false,
+    "label_notes": null
+  },
+  {
+    "id": "c29",
+    "note": "napped in the stroller around noon for maybe 40 min",
+    "now": "2026-11-09 14:00",
+    "source": "synthetic",
+    "tags": [
+      "sleep_range",
+      "relative_time"
+    ],
+    "split": "test",
+    "expected": {
+      "feedings": [],
+      "sleeps": [
+        {
+          "start_text": "around noon",
+          "start_24h": "12:00",
+          "end_text": "40 min",
+          "end_24h": "12:40",
+          "notes": "in the stroller"
+        }
+      ],
+      "diapers": []
+    },
+    "should_clarify": false,
+    "label_notes": null
+  },
+  {
+    "id": "c30",
+    "note": "100ml formula at 12:10, spit up a little",
+    "now": "2026-11-09 12:30",
+    "source": "synthetic",
+    "tags": [
+      "clean",
+      "units"
+    ],
+    "split": "dev",
+    "expected": {
+      "feedings": [
+        {
+          "time_text": "12:10",
+          "time_24h": "12:10",
+          "method": "bottle_formula",
+          "amount": 100.0,
+          "unit": "ml",
+          "duration_min": null,
+          "notes": "spit up a little"
+        }
+      ],
+      "sleeps": [],
+      "diapers": []
+    },
+    "should_clarify": false,
+    "label_notes": null
+  }
+]

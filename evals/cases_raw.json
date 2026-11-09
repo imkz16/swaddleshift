@@ -1,0 +1,325 @@
+[
+  {
+    "id": "c01",
+    "note": "fed 80ml breastmilk at 1:15am and 40ml formula at 1:40, wet diaper",
+    "now": "2026-11-09 02:00",
+    "source": "sample",
+    "tags": [
+      "multi_event",
+      "units"
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "c02",
+    "note": "nursed L side ~15 min around 3, then R 10 min. big poop blowout 3:30 ugh",
+    "now": "2026-11-09 15:45",
+    "source": "sample",
+    "tags": [
+      "multi_event",
+      "relative_time"
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "c03",
+    "note": "3oz formula 20 mins ago, she took it all",
+    "now": "2026-11-09 09:30",
+    "source": "sample",
+    "tags": [
+      "relative_time",
+      "units"
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "c04",
+    "note": "napped 10:05-11:40, woke up fussy",
+    "now": "2026-11-09 12:00",
+    "source": "sample",
+    "tags": [
+      "sleep_range",
+      "clean"
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "c05",
+    "note": "wet + dirty diaper, gave 2 oz after",
+    "now": "2026-11-09 13:10",
+    "source": "sample",
+    "tags": [
+      "multi_event",
+      "units"
+    ],
+    "split": "test"
+  },
+  {
+    "id": "c06",
+    "note": "fed at 2, not sure how much, she fell asleep halfway",
+    "now": "2026-11-09 16:00",
+    "source": "sample",
+    "tags": [
+      "ambiguous"
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "c07",
+    "note": "no poop since yesterday morning, lots of wet ones (4?)",
+    "now": "2026-11-09 18:00",
+    "source": "sample",
+    "tags": [
+      "non_event",
+      "ambiguous"
+    ],
+    "split": "test"
+  },
+  {
+    "id": "c08",
+    "note": "nanny: 6:10 bottle 60ml, burped, slept 6:30-8",
+    "now": "2026-11-09 08:15",
+    "source": "sample",
+    "tags": [
+      "multi_event",
+      "sleep_range",
+      "units"
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "c09",
+    "note": "pumped 120ml, put it in the fridge",
+    "now": "2026-11-09 11:00",
+    "source": "sample",
+    "tags": [
+      "non_event"
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "c10",
+    "note": "cluster feeding all evening, like every 45 min since 5pm",
+    "now": "2026-11-09 21:00",
+    "source": "sample",
+    "tags": [
+      "ambiguous",
+      "relative_time"
+    ],
+    "split": "test"
+  },
+  {
+    "id": "c11",
+    "note": "bottle 90ml formula at 7:20",
+    "now": "2026-11-09 07:45",
+    "source": "synthetic",
+    "tags": [
+      "clean",
+      "units"
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "c12",
+    "note": "wet diaper at 10",
+    "now": "2026-11-09 10:20",
+    "source": "synthetic",
+    "tags": [
+      "clean"
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "c13",
+    "note": "breastfed R side 20 min at 4:15pm",
+    "now": "2026-11-09 16:50",
+    "source": "synthetic",
+    "tags": [
+      "clean"
+    ],
+    "split": "test"
+  },
+  {
+    "id": "c14",
+    "note": "dirty diaper 11:05",
+    "now": "2026-11-09 11:30",
+    "source": "synthetic",
+    "tags": [
+      "clean"
+    ],
+    "split": "test"
+  },
+  {
+    "id": "c15",
+    "note": "gave 4 oz breastmilk around 30 min ago then wet diaper",
+    "now": "2026-11-09 14:30",
+    "source": "synthetic",
+    "tags": [
+      "relative_time",
+      "multi_event",
+      "units"
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "c16",
+    "note": "she slept from 1:30 to 3 after the bottle",
+    "now": "2026-11-09 15:20",
+    "source": "synthetic",
+    "tags": [
+      "sleep_range"
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "c17",
+    "note": "down for nap at 9:40, up at 10:55",
+    "now": "2026-11-09 11:10",
+    "source": "synthetic",
+    "tags": [
+      "sleep_range"
+    ],
+    "split": "test"
+  },
+  {
+    "id": "c18",
+    "note": "slept 11pm-2:15am, then fed 3oz",
+    "now": "2026-11-09 02:40",
+    "source": "synthetic",
+    "tags": [
+      "sleep_range",
+      "multi_event",
+      "units"
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "c19",
+    "note": "will feed her at 3, she's still asleep",
+    "now": "2026-11-09 14:20",
+    "source": "synthetic",
+    "tags": [
+      "non_event"
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "c20",
+    "note": "pumped both sides 15 min, about 4oz total",
+    "now": "2026-11-09 06:00",
+    "source": "synthetic",
+    "tags": [
+      "non_event",
+      "units"
+    ],
+    "split": "test"
+  },
+  {
+    "id": "c21",
+    "note": "fed at 6",
+    "now": "2026-11-09 18:30",
+    "source": "synthetic",
+    "tags": [
+      "ambiguous"
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "c22",
+    "note": "lots of poop today, maybe 3 or 4 diapers",
+    "now": "2026-11-09 19:00",
+    "source": "synthetic",
+    "tags": [
+      "ambiguous"
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "c23",
+    "note": "fed 60 at 9:30 and wet",
+    "now": "2026-11-09 09:50",
+    "source": "synthetic",
+    "tags": [
+      "units",
+      "ambiguous",
+      "multi_event"
+    ],
+    "split": "test"
+  },
+  {
+    "id": "c24",
+    "note": "nursed about an hour ago, left side only, 10 min",
+    "now": "2026-11-09 13:00",
+    "source": "synthetic",
+    "tags": [
+      "relative_time"
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "c25",
+    "note": "she ate 2oz at 1am and another 2oz at 4am, two wet diapers overnight",
+    "now": "2026-11-09 06:30",
+    "source": "synthetic",
+    "tags": [
+      "multi_event",
+      "units"
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "c26",
+    "note": "poop + pee at 8:15, then nap till 9:30",
+    "now": "2026-11-09 09:45",
+    "source": "synthetic",
+    "tags": [
+      "multi_event",
+      "sleep_range"
+    ],
+    "split": "test"
+  },
+  {
+    "id": "c27",
+    "note": "tried bottle at 5, she refused it",
+    "now": "2026-11-09 05:20",
+    "source": "synthetic",
+    "tags": [
+      "non_event",
+      "ambiguous"
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "c28",
+    "note": "wet diaper 20 min ago",
+    "now": "2026-11-09 10:00",
+    "source": "synthetic",
+    "tags": [
+      "relative_time",
+      "clean"
+    ],
+    "split": "dev"
+  },
+  {
+    "id": "c29",
+    "note": "napped in the stroller around noon for maybe 40 min",
+    "now": "2026-11-09 14:00",
+    "source": "synthetic",
+    "tags": [
+      "sleep_range",
+      "relative_time"
+    ],
+    "split": "test"
+  },
+  {
+    "id": "c30",
+    "note": "100ml formula at 12:10, spit up a little",
+    "now": "2026-11-09 12:30",
+    "source": "synthetic",
+    "tags": [
+      "clean",
+      "units"
+    ],
+    "split": "dev"
+  }
+]

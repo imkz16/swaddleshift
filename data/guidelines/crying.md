@@ -1,12 +1,13 @@
-Crying & Colic
+source: https://www.healthychildren.org/English/ages-stages/baby/crying-colic/Pages/default.aspx
+# Crying & Colic
 Crying serves several useful purposes for your baby. It gives her a way to call for help when she’s hungry or uncomfortable. It helps her shut out sights, sounds, and other sensations that are too intense to suit her. And it helps her release tension.
 
-Baby Pacifiers & Thumb Sucking: What Parents Need to Know
+## Baby Pacifiers & Thumb Sucking: What Parents Need to Know
 Pacifiers and Thumb Sucking
 ​​All babies are born with the need to suck. This is important because babies need the sucking reflex to eat and drink. Sucking for some babies also can have a soothing and calming effect. But when does sucking become a problem?
 
 Here's what parents need to know about baby pacifiers, including benefits, safety tips and when to offer one. Also learn how thumb or finger sucking fits into normal development, when these habits might become a concern and what you can do to help your child stop.
-What do I need to know before offering my baby a pacifier?
+### What do I need to know before offering my baby a pacifier?
 If your baby wants to suck beyond what ­nursing or bottle-feeding provides, a pacifier may satisfy that need. Before offering a pacifier, keep the following tips in mind:
 
 Offer a pacifier at nap time and bedtime. This helps to reduce the risk of sudden infant death syndrome (SIDS). If you are breastfeeding, wait until breastfeeding is going well before offering a pacifier. This usually takes about 3 to 4 weeks.
@@ -19,7 +20,7 @@ Never tie a pacifier to your child's crib or around your child's neck or hand. T
 
 Be prepared for night waking. If your child depends on a pacifier to fall asleep at night, they may wake up when the pacifier falls out. If your child is too young to put it back in their mouth or can't find or reach it if it has fallen out of the crib, you may need to wake up and get it for them.
 
-What should I keep in mind when shopping for a pacifier?
+### What should I keep in mind when shopping for a pacifier?
 Pacifiers come in different sizes. You will also find a variety of nipple shapes. These range from squarish "orthodontic" versions to the standard bottle type. Try different kinds until you find the one your baby prefers.
 
 Look for a 1-piece model that has a soft nipple (some models can break into 2 pieces).
@@ -34,12 +35,12 @@ Do not use the nipple from a baby bottle as a pacifier. If the baby sucks hard, 
 
 Remember that pacifiers fall apart over time. Some manu­facturers have expiration dates for pacifiers. Do not keep pacifiers past that time. Inspect them every once in a while to see whether the rubber has changed color or has torn. If so, replace them.
 
-When do pacifier use and thumb and finger sucking become a problem?
+### When do pacifier use and thumb and finger sucking become a problem?
 If your child sucks strongly on a pacifier or his thumb or fingers beyond 2 to 4 years of age, this behavior may affect the shape of their mouth or how their teeth are lining up.
 
 If your child stops sucking on a pacifier or his thumb or ­fingers before their permanent front teeth come in, there's a good chance their bite will correct itself. But if the bite does not correct itself and the upper adult teeth are sticking out, orthodontic treatment may be needed to realign the teeth and help prevent broken front teeth.
 
-How can I help my child stop using a pacifier or sucking their thumb or finger?
+### How can I help my child stop using a pacifier or sucking their thumb or finger?
 As a first step in dealing with your child's ­sucking habits, ignore them! Most often, they will stop on their own. Harsh words, teasing or punishment may upset your child and is not an effective way to get rid of habits. Instead, try the following:
 
 Praise and reward your child when they do not suck their thumb or use the pacifier. Star charts, daily rewards and gentle reminders, especially during the day, are also very ­helpful.
@@ -50,13 +51,13 @@ If you see changes in the roof of your child's mouth (palate) or in the way the 
 
 No matter what method you try, be sure to explain it to your child. If it makes your child afraid or tense, stop right away.
 
-When do children usually stop thumb sucking?
+### When do children usually stop thumb sucking?
 he good news is that most children stop their sucking habits before they get very far in school. This is because of peer pressure. While your child might still use sucking as a way of going to sleep or calming down when upset, this is usually done in private and is not harmful. Putting too much pressure on your child to stop may cause more harm than good. Be assured your child will eventually stop the habit on their own.
 
-Remember
+### Remember
 Talk with your pediatrician if you have any concerns about your child's health or development.
 
-How to Calm a Fussy Baby: Tips for Parents & Caregivers
+## How to Calm a Fussy Baby: Tips for Parents & Caregivers
 
 ​Here are ways you can try to comfort a crying baby. It may take a few tries, but with patience and practice you'll find out what works and what doesn't for your baby.
 
@@ -82,7 +83,7 @@ Keep a diary of when your baby is awake, asleep, eating, and crying. Write down 
 
 Limit each daytime nap to no longer than 3 hours a day. Keep your baby calm and quiet when you feed or change themr during the night by avoiding bright lights and noises, such as the TV.
 
-Checklist for what your baby may need:
+### Checklist for what your baby may need:
 Here are some other ­reasons why your baby may cry and tips on what you can try to meet that need. If your baby is…
 
 Hungry. Keep track of feeding times and look for early signs of hunger, such as lip-smacking or ­moving fists to his mouth.
@@ -99,7 +100,7 @@ Overstimulated. Try ways to calm your baby mentioned above.
 
 Bored. Quietly sing or hum a song to your baby. Go for a walk.
 
-Why parents & caregivers need breaks from crying babies:
+### Why parents & caregivers need breaks from crying babies:
 If you have tried to calm your crying baby but nothing seems to work, you may need to take a moment for yourself. Crying can be tough to handle, especially if you're physically tired and mentally exhausted.
 
 Take a deep breath and count to 10.
@@ -122,22 +123,22 @@ Call your child's doctor. There may be a medical reason why your baby is crying.
 
 Try to be patient. Keeping your baby safe is the most important thing you can do. It is normal to feel upset, frustrated, or even angry, but it is important to keep your behavior under control. Remember, it is never safe to shake, throw, hit, slam, or jerk any child—and it never solves the problem!
 
-Responding To Your Baby's Cries
+## Responding To Your Baby's Cries
 Click here to insert a picture from SharePoint.
 Crying serves several useful purposes for your baby. It allows them to call for help when they're hungry or uncomfortable. It shuts out sights, sounds, and other sensations too intense to suit them. And it helps them release tension.
 
 You may feel like your baby's crying reflects on your parenting. But, remember that they not crying because you are a bad parent or because they don't like you! All babies cry, often without any apparent cause. Newborns routinely cry 1 to 4 hours a day. It's part of adjusting to this strange new life outside the womb.
-Your baby's fussy times & crying patterns
+### Your baby's fussy times & crying patterns
 You may notice your baby has fussy periods, even when they're not hungry, uncomfortable or tired. At times it may seem like nothing can console them. Right after these spells, they may seem more alert than before, and then may sleep more deeply than usual. This kind of fussy crying seems to help babies get rid of excess energy to allow for a more contented state.
 
 As you get to know your infant's crying patterns, you may feel as if you can identify specific needs by the way they cry. Are they hungry? Angry? Distressed or in pain? Sleepy? Each baby will use their voice differently.
 
-Different types of cries
+### Different types of cries
 Sometimes different types of cries overlap. Newborns generally wake up hungry and crying for food. If you're not quick to respond, your baby's hunger cry may turn to a wail of rage. You'll hear the difference. As your baby ma­tures, their cries will become stronger, louder and more insistent. They'll also begin to vary more, as if to convey different needs and desires.
 
 The best way to handle crying is to respond promptly during their first few months. You cannot spoil a young baby with attention, and if you answer their calls for help, they'll cry less overall.
 
-Strategies to try when your baby cries
+### Strategies to try when your baby cries
 When responding to your child's cries, try to meet their most pressing need first. If they're cold and hungry and their diaper is wet, warm them up, change their diaper and then feed them. If there's a shrieking or panicked quality to the cry, consider if a piece of clothing or something else is making them uncomfortable. Perhaps a strand of hair is caught around a finger or toe.
 
 If your baby is warm, dry and well fed but the crying won't stop:
@@ -163,21 +164,21 @@ Warm baths (most babies like this, but not all)
 
 Sometimes, if all else fails and your baby doesn't seem to be ill, the best approach is simply to leave the baby alone in a safe location such as a crib. Many babies cannot fall asleep without crying and will fall asleep quicker if left to cry. The crying shouldn't last long if the child is truly tired.
 
-Is it colic?
+### Is it colic?
 If the crying does not stop, but gets more intense and continues throughout the day or night, it may be caused by colic. Unfortunately, there is no definite explanation for why this happens. Most often, colic means simply that the child is unusually sensitive to stimulation or can't yet console themselves or regulate their nervous system. As your baby matures, this inability to self-console—marked by constant crying—will improve.
-Do gas drops work?
+### Do gas drops work?
 Some parents try "gas drops" (simethicone) or "gripe water" (any number of ingredients), but research has never shown these products to work.
 
 You can look into more non-medication options such as reevaluating your diet, slow feeding and ensuring appropriate burping to help. If bottle-feeding, try a slower-flow nipple and/or tipping the bottle to prevent milk flow for a few seconds occassionally. This may help the baby better organize their swallowing and breathing and realize when they are full.
 
-Could your baby be sick?
+### Could your baby be sick?
 If your baby is inconsol­able, they may be sick. Check their tempera­ture. If you take it rectally and it is 100.4 degrees Fahrenheit (38 degrees Celsius) or higher, they could have an in­fection. Contact your pediatrician.
 
 The more relaxed you remain, the easier it will be to console your child. Even very young babies are sensitive to tension and react to it by crying. Hearing a wailing newborn can be agonizing, but letting your frustration turn to anger or panic will only intensify your infant's screams.
 
-Take a break & ask for help
+### Take a break & ask for help
 If you start to feel you can't handle the situation, set the baby down in a safe location and get help from a family member or friend. This will give you needed relief, and a new face can sometimes calm your baby.
 
 No matter how impatient or angry you feel, do not shake or hit the baby. Shaking an infant hard can cause blindness, brain dam­age or even death. It's important to share this information on crying with any­one else who cares for your baby, including your spouse, partner or babysitter.
-Remember
+### Remember
 No parent can console their child every time they cry, so don't expect to be a miracle worker. Instead, take a realistic approach. Line up some help, get plenty of rest and enjoy all those wondrous moments with your child.

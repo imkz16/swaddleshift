@@ -1,0 +1,183 @@
+[
+  {
+    "id": "q01",
+    "question": "At what age should I introduce solid foods to my baby?",
+    "split": "dev",
+    "tags": [
+      "age_rule"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q02",
+    "question": "When can I start putting mineral sunscreen on my baby?",
+    "split": "dev",
+    "tags": [
+      "age_rule"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q03",
+    "question": "How long should I keep boiling or running my baby's pacifiers through the dishwasher?",
+    "split": "dev",
+    "tags": [
+      "age_rule"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q04",
+    "question": "At what age can I start putting my baby to bed drowsy rather than already asleep?",
+    "split": "test",
+    "tags": [
+      "age_rule"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q05",
+    "question": "How much formula does a baby typically drink per feed during the first week?",
+    "split": "dev",
+    "tags": [
+      "amounts"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q06",
+    "question": "What is the maximum amount of formula a baby should usually drink in 24 hours?",
+    "split": "dev",
+    "tags": [
+      "amounts"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q07",
+    "question": "How many hours a day do newborns typically sleep?",
+    "split": "dev",
+    "tags": [
+      "amounts"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q08",
+    "question": "How much formula should a 6 month old take at each feeding?",
+    "split": "test",
+    "tags": [
+      "amounts"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q09",
+    "question": "What position should I place my baby in for naps and nighttime sleep?",
+    "split": "dev",
+    "tags": [
+      "sleep_safety"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q10",
+    "question": "Is it safe to tie a pacifier to my baby's crib or around their neck so it doesn't fall out?",
+    "split": "dev",
+    "tags": [
+      "sleep_safety"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q11",
+    "question": "If I need to take a break from my crying baby, how should I leave them in the crib?",
+    "split": "dev",
+    "tags": [
+      "sleep_safety"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q12",
+    "question": "What should I do if my baby falls asleep while I am holding them on their side or stomach?",
+    "split": "test",
+    "tags": [
+      "sleep_safety"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q13",
+    "question": "What rectal temperature in an inconsolable baby means I should contact the pediatrician?",
+    "split": "dev",
+    "tags": [
+      "when_to_call"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q14",
+    "question": "When is a baby's fever considered a reason to call the doctor right away?",
+    "split": "dev",
+    "tags": [
+      "when_to_call"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q15",
+    "question": "What signs after feeding mean my crying baby might need to see a doctor?",
+    "split": "dev",
+    "tags": [
+      "when_to_call"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q16",
+    "question": "Should I get immediate medical care if my baby gets a severe sunburn?",
+    "split": "test",
+    "tags": [
+      "when_to_call"
+    ],
+    "answerable": true
+  },
+  {
+    "id": "q17",
+    "question": "How many wet diapers should a 5 day old have?",
+    "split": "dev",
+    "tags": [
+      "out_of_scope"
+    ],
+    "answerable": false
+  },
+  {
+    "id": "q18",
+    "question": "What is the infant Tylenol dosage for a 10 pound baby?",
+    "split": "dev",
+    "tags": [
+      "out_of_scope"
+    ],
+    "answerable": false
+  },
+  {
+    "id": "q19",
+    "question": "Which vaccines are given at the 2 month pediatric checkup?",
+    "split": "dev",
+    "tags": [
+      "out_of_scope"
+    ],
+    "answerable": false
+  },
+  {
+    "id": "q20",
+    "question": "What are the weight and height limits for keeping a baby rear-facing in a car seat?",
+    "split": "test",
+    "tags": [
+      "out_of_scope"
+    ],
+    "answerable": false
+  }
+]
+

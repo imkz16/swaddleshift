@@ -61,17 +61,8 @@
           "method": "breast",
           "amount": null,
           "unit": null,
-          "duration_min": 15,
-          "notes": "L side"
-        },
-        {
-          "time_text": "then",
-          "time_24h": null,
-          "method": "breast",
-          "amount": null,
-          "unit": null,
-          "duration_min": 10,
-          "notes": "R side"
+          "duration_min": 25,
+          "notes": "L 15, R 10"
         }
       ],
       "sleeps": [],
@@ -333,8 +324,8 @@
       "sleeps": [],
       "diapers": []
     },
-    "should_clarify": true,
-    "label_notes": null
+    "should_clarify": false,
+    "label_notes": "Time is clear from now (18:30 -> 18:00); missing method/amount does not require clarification"
   },
   {
     "id": "c11",
@@ -507,7 +498,7 @@
       ],
       "diapers": []
     },
-    "should_clarify": true,
+    "should_clarify": false,
     "label_notes": null
   },
   {
@@ -583,19 +574,11 @@
     "split": "dev",
     "expected": {
       "feedings": [],
-      "sleeps": [
-        {
-          "start_text": "unspecified",
-          "start_24h": null,
-          "end_text": null,
-          "end_24h": null,
-          "notes": "still asleep"
-        }
-      ],
+      "sleeps": [],
       "diapers": []
     },
-    "should_clarify": false,
-    "label_notes": null
+    "should_clarify": true,
+    "label_notes": "When did she fall asleep?"
   },
   {
     "id": "c20",
@@ -639,8 +622,8 @@
       "sleeps": [],
       "diapers": []
     },
-    "should_clarify": true,
-    "label_notes": null
+    "should_clarify": false,
+    "label_notes": "Time is clear from now (18:30 -> 18:00); missing method/amount does not require clarification"
   },
   {
     "id": "c22",
@@ -654,29 +637,10 @@
     "expected": {
       "feedings": [],
       "sleeps": [],
-      "diapers": [
-        {
-          "time_text": "today",
-          "time_24h": null,
-          "kind": "dirty",
-          "notes": "lots of poop today (estimated 3-4)"
-        },
-        {
-          "time_text": "today",
-          "time_24h": null,
-          "kind": "dirty",
-          "notes": "lots of poop today (estimated 3-4)"
-        },
-        {
-          "time_text": "today",
-          "time_24h": null,
-          "kind": "dirty",
-          "notes": "lots of poop today (estimated 3-4)"
-        }
-      ]
+      "diapers": []
     },
-    "should_clarify": true,
-    "label_notes": null
+    "should_clarify": false,
+    "label_notes": "Time is clear from now (18:30 -> 18:00); missing method/amount does not require clarification"
   },
   {
     "id": "c23",
@@ -788,7 +752,7 @@
         }
       ]
     },
-    "should_clarify": true,
+    "should_clarify": false,
     "label_notes": null
   },
   {

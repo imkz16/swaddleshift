@@ -12,3 +12,4 @@ wheels/
 swaddleshift.db
 data/raw_logs/
 *.db
+evals/runs/

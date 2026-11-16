@@ -6,7 +6,12 @@
     "tags": [
       "age_rule"
     ],
-    "answerable": true
+    "answerable": true,
+    "gold": [
+      "feeding-03",
+      "feeding-04",
+      "feeding-11"
+    ]
   },
   {
     "id": "q02",
@@ -15,7 +20,10 @@
     "tags": [
       "age_rule"
     ],
-    "answerable": true
+    "answerable": true,
+    "gold": [
+      "skin_care-06"
+    ]
   },
   {
     "id": "q03",
@@ -24,7 +32,10 @@
     "tags": [
       "age_rule"
     ],
-    "answerable": true
+    "answerable": true,
+    "gold": [
+      "crying-04"
+    ]
   },
   {
     "id": "q04",
@@ -33,7 +44,10 @@
     "tags": [
       "age_rule"
     ],
-    "answerable": true
+    "answerable": true,
+    "gold": [
+      "sleep-04"
+    ]
   },
   {
     "id": "q05",
@@ -42,7 +56,10 @@
     "tags": [
       "amounts"
     ],
-    "answerable": true
+    "answerable": true,
+    "gold": [
+      "feeding-21"
+    ]
   },
   {
     "id": "q06",
@@ -51,7 +68,10 @@
     "tags": [
       "amounts"
     ],
-    "answerable": true
+    "answerable": true,
+    "gold": [
+      "feeding-22"
+    ]
   },
   {
     "id": "q07",
@@ -60,7 +80,11 @@
     "tags": [
       "amounts"
     ],
-    "answerable": true
+    "answerable": true,
+    "gold": [
+      "sleep-01",
+      "sleep-02"
+    ]
   },
   {
     "id": "q08",
@@ -69,7 +93,10 @@
     "tags": [
       "amounts"
     ],
-    "answerable": true
+    "answerable": true,
+    "gold": [
+      "feeding-21"
+    ]
   },
   {
     "id": "q09",
@@ -78,7 +105,11 @@
     "tags": [
       "sleep_safety"
     ],
-    "answerable": true
+    "answerable": true,
+    "gold": [
+      "sleep-04",
+      "crying-09"
+    ]
   },
   {
     "id": "q10",
@@ -87,7 +118,10 @@
     "tags": [
       "sleep_safety"
     ],
-    "answerable": true
+    "answerable": true,
+    "gold": [
+      "crying-03"
+    ]
   },
   {
     "id": "q11",
@@ -96,7 +130,10 @@
     "tags": [
       "sleep_safety"
     ],
-    "answerable": true
+    "answerable": true,
+    "gold": [
+      "crying-12"
+    ]
   },
   {
     "id": "q12",
@@ -105,7 +142,10 @@
     "tags": [
       "sleep_safety"
     ],
-    "answerable": true
+    "answerable": true,
+    "gold": [
+      "crying-09"
+    ]
   },
   {
     "id": "q13",
@@ -114,7 +154,10 @@
     "tags": [
       "when_to_call"
     ],
-    "answerable": true
+    "answerable": true,
+    "gold": [
+      "crying-19"
+    ]
   },
   {
     "id": "q14",
@@ -123,7 +166,11 @@
     "tags": [
       "when_to_call"
     ],
-    "answerable": true
+    "answerable": true,
+    "gold": [
+      "crying-11",
+      "crying-19"
+    ]
   },
   {
     "id": "q15",
@@ -132,7 +179,10 @@
     "tags": [
       "when_to_call"
     ],
-    "answerable": true
+    "answerable": true,
+    "gold": [
+      "crying-11"
+    ]
   },
   {
     "id": "q16",
@@ -141,7 +191,10 @@
     "tags": [
       "when_to_call"
     ],
-    "answerable": true
+    "answerable": true,
+    "gold": [
+      "skin_care-04"
+    ]
   },
   {
     "id": "q17",
@@ -150,7 +203,8 @@
     "tags": [
       "out_of_scope"
     ],
-    "answerable": false
+    "answerable": false,
+    "gold": []
   },
   {
     "id": "q18",
@@ -159,7 +213,8 @@
     "tags": [
       "out_of_scope"
     ],
-    "answerable": false
+    "answerable": false,
+    "gold": []
   },
   {
     "id": "q19",
@@ -168,7 +223,8 @@
     "tags": [
       "out_of_scope"
     ],
-    "answerable": false
+    "answerable": false,
+    "gold": []
   },
   {
     "id": "q20",
@@ -177,7 +233,7 @@
     "tags": [
       "out_of_scope"
     ],
-    "answerable": false
+    "answerable": false,
+    "gold": []
   }
 ]
-

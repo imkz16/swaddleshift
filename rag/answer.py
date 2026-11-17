@@ -1,5 +1,7 @@
 """Grounded Q&A over retrieved pediatric guideline chunks."""
+import datetime as dt
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -7,7 +9,7 @@ from google.genai import types
 from pydantic import BaseModel
 
 import llm
-from rag import index
+from rag import guard, index
 
 RULES = """\
 You are a pediatric caregiver assistant answering questions strictly from the provided guideline chunks.
@@ -43,8 +45,26 @@ def _build_prompt(question: str, hits: list[dict]) -> str:
     return f"{chunks_xml}\n<question>{question}</question>"
 
 
-def answer(question: str, k: int = 5, model: str = "gemini-flash-latest"):
-    """Retrieve top-k chunks, generate a grounded RagAnswer, and check citation rules."""
+def _default_age_days() -> int | None:
+    birth_date = os.getenv("BABY_BIRTH_DATE", "").strip()
+    if not birth_date:
+        return None
+    return (dt.date.today() - dt.date.fromisoformat(birth_date)).days
+
+
+def answer(
+    question: str,
+    k: int = 5,
+    model: str = "gemini-flash-latest",
+    age_days: int | None = None,
+):
+    """Run safety guard, retrieve top-k chunks, generate a grounded RagAnswer, and check citations."""
+    resolved_age = _default_age_days() if age_days is None else age_days
+    kind, guard_msg = guard.check(question, resolved_age)
+    if kind is not None and guard_msg is not None:
+        ans = RagAnswer(found=True, answer=guard_msg, citations=[])
+        return ans, [], [f"guarded:{kind}"], None
+
     hits = index.search(question, k=k)
     prompt = _build_prompt(question, hits)
     r = llm.generate(prompt, model=model, tag="rag-answer", config=CONFIG)
@@ -63,13 +83,14 @@ def answer(question: str, k: int = 5, model: str = "gemini-flash-latest"):
 
 def _print_result(question: str, ans: RagAnswer, hits: list[dict], problems: list[str], r) -> None:
     retrieved = ", ".join(f"{h['id']} ({h['score']:.3f})" for h in hits)
+    cost = r.cost_usd if r is not None else 0.0
     print(f"Question:  {question}")
     print(f"Retrieved: {retrieved}")
     print(f"Found:     {ans.found}")
     print(f"Answer:    {ans.answer}")
     print(f"Citations: {ans.citations}")
     print(f"Problems:  {problems}")
-    print(f"Cost:      ${r.cost_usd:.6f}")
+    print(f"Cost:      ${cost:.6f}")
     print("-" * 60)
 
 
@@ -83,7 +104,8 @@ if __name__ == "__main__":
     total_cost = 0.0
     for q in questions:
         ans, hits, problems, r = answer(q)
-        total_cost += r.cost_usd
+        if r is not None:
+            total_cost += r.cost_usd
         _print_result(q, ans, hits, problems, r)
     if len(questions) > 1:
         print(f"Total cost ({len(questions)} questions): ${total_cost:.6f}")

@@ -1,4 +1,5 @@
 import datetime as dt
+import os
 from pathlib import Path
 import sqlite3
 
@@ -9,7 +10,8 @@ DB_PATH = Path(__file__).parent / "swaddleshift.db"
 
 def connect():
     """Connect to SQLite and ensure tables exist."""
-    conn = sqlite3.connect(DB_PATH)
+    db_path = os.environ.get("SWADDLE_DB") or DB_PATH
+    conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
     with conn:
         conn.execute("PRAGMA foreign_keys = ON")

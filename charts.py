@@ -342,3 +342,4 @@ def pump_scatter_chart(rows: list[dict]) -> alt.Chart:
         )
         .properties(height=220, title="Pump Yield by Time (7d)")
     )
+

@@ -126,3 +126,4 @@ def test_day_boundary_2359_vs_0001(tmp_path, monkeypatch):
     s2 = charts.daily_summary(dt.date(2026, 11, 29))
     assert s1["feeding_count"] == 1 and s1["feeding_ml"] == 60.0 and s1["diaper_count"] == 0
     assert s2["feeding_count"] == 1 and s2["feeding_ml"] == 90.0 and s2["diaper_count"] == 1
+

@@ -160,3 +160,4 @@ def test_migration_adds_duration_min_on_old_db(tmp_path, monkeypatch):
     assert events[0]["type"] == "pumping"
     assert events[0]["duration_min"] == 20
     assert events[0]["amount_ml"] == 100.0
+

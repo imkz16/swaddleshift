@@ -68,6 +68,23 @@ def _compare_diapers(p, e, score: CaseScore):
         score.errors.append(f"diapers.kind: got {p.kind!r}, expected {e.kind!r}")
 
 
+def _compare_pumping(p, e, score: CaseScore):
+    score.field_total += 1
+    if p.amount_ml is None and e.amount_ml is None:
+        score.field_correct += 1
+    elif p.amount_ml is not None and e.amount_ml is not None and abs(p.amount_ml - e.amount_ml) <= 1.0:
+        score.field_correct += 1
+    else:
+        score.errors.append(f"pumping.amount_ml: got {p.amount_ml}, expected {e.amount_ml}")
+
+    if e.duration_min is not None:
+        score.field_total += 1
+        if p.duration_min == e.duration_min:
+            score.field_correct += 1
+        else:
+            score.errors.append(f"pumping.duration_min: got {p.duration_min}, expected {e.duration_min}")
+
+
 def _match_events(preds, expected, get_time, compare_fn, event_type: str, score: CaseScore):
     matched_expected_indices = set()
 
@@ -126,6 +143,16 @@ def score_case(pred: ExtractionResult, case: GoldenCase) -> CaseScore:
         score,
     )
 
+    # 4. Pumping (match on time_24h)
+    _match_events(
+        pred.pumping,
+        case.expected.pumping,
+        lambda ev: ev.time_24h,
+        _compare_pumping,
+        "pumping",
+        score,
+    )
+
     # 4. Clarification
     has_clarify = pred.clarification_needed is not None
     score.clarify_ok = (has_clarify == case.should_clarify)
@@ -167,6 +194,9 @@ def valid_times(note: str, pred: ExtractionResult) -> bool:
             times.append(s.start_24h)
         if s.end_24h is not None:
             times.append(s.end_24h)
+    for p in pred.pumping:
+        if p.time_24h is not None:
+            times.append(p.time_24h)
     return all(bool(TIME_RE.match(t)) for t in times)
 
 

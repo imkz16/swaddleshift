@@ -1,13 +1,14 @@
 from pathlib import Path
 from typing import Literal
 from pydantic import BaseModel, Field, TypeAdapter
-from schemas import DiaperEvent, FeedingEvent, SleepEvent
+from schemas import DiaperEvent, FeedingEvent, PumpingEvent, SleepEvent
 
 
 class Expected(BaseModel):
     feedings: list[FeedingEvent] = Field(default_factory=list)
     sleeps: list[SleepEvent] = Field(default_factory=list)
     diapers: list[DiaperEvent] = Field(default_factory=list)
+    pumping: list[PumpingEvent] = Field(default_factory=list)
 
 
 class GoldenCase(BaseModel):

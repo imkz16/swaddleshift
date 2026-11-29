@@ -288,13 +288,25 @@
     "now": "2026-11-09 11:00",
     "source": "sample",
     "tags": [
-      "non_event"
+      "pumping",
+      "units"
     ],
     "split": "dev",
     "expected": {
       "feedings": [],
       "sleeps": [],
-      "diapers": []
+      "diapers": [],
+      "pumping": [
+        {
+          "time_text": "unspecified",
+          "time_24h": null,
+          "duration_min": null,
+          "left_amount": null,
+          "right_amount": null,
+          "total_amount": 120.0,
+          "unit": "ml"
+        }
+      ]
     },
     "should_clarify": false,
     "label_notes": null
@@ -560,7 +572,7 @@
       ],
       "diapers": []
     },
-    "should_clarify": true,
+    "should_clarify": false,
     "label_notes": null
   },
   {
@@ -586,14 +598,25 @@
     "now": "2026-11-09 06:00",
     "source": "synthetic",
     "tags": [
-      "non_event",
+      "pumping",
       "units"
     ],
     "split": "test",
     "expected": {
       "feedings": [],
       "sleeps": [],
-      "diapers": []
+      "diapers": [],
+      "pumping": [
+        {
+          "time_text": "unspecified",
+          "time_24h": null,
+          "duration_min": 15,
+          "left_amount": null,
+          "right_amount": null,
+          "total_amount": 4.0,
+          "unit": "oz"
+        }
+      ]
     },
     "should_clarify": false,
     "label_notes": null
@@ -639,8 +662,8 @@
       "sleeps": [],
       "diapers": []
     },
-    "should_clarify": false,
-    "label_notes": "Time is clear from now (18:30 -> 18:00); missing method/amount does not require clarification"
+    "should_clarify": true,
+    "label_notes": "Vague diaper count requires clarification"
   },
   {
     "id": "c23",
@@ -891,6 +914,193 @@
       ],
       "sleeps": [],
       "diapers": []
+    },
+    "should_clarify": false,
+    "label_notes": null
+  },
+  {
+    "id": "c31",
+    "note": "pumped 140ml at 9:30am",
+    "now": "2026-11-09 10:00",
+    "source": "synthetic",
+    "tags": [
+      "pumping",
+      "clean",
+      "units"
+    ],
+    "split": "dev",
+    "expected": {
+      "feedings": [],
+      "sleeps": [],
+      "diapers": [],
+      "pumping": [
+        {
+          "time_text": "9:30am",
+          "time_24h": "09:30",
+          "duration_min": null,
+          "left_amount": null,
+          "right_amount": null,
+          "total_amount": 140.0,
+          "unit": "ml"
+        }
+      ]
+    },
+    "should_clarify": false,
+    "label_notes": null
+  },
+  {
+    "id": "c32",
+    "note": "pumped 60 L 50 R",
+    "now": "2026-11-09 14:00",
+    "source": "synthetic",
+    "tags": [
+      "pumping",
+      "units"
+    ],
+    "split": "dev",
+    "expected": {
+      "feedings": [],
+      "sleeps": [],
+      "diapers": [],
+      "pumping": [
+        {
+          "time_text": "unspecified",
+          "time_24h": null,
+          "duration_min": null,
+          "left_amount": 60.0,
+          "right_amount": 50.0,
+          "total_amount": 110.0,
+          "unit": "ml"
+        }
+      ]
+    },
+    "should_clarify": false,
+    "label_notes": null
+  },
+  {
+    "id": "c33",
+    "note": "pumped 20 min at 1pm, got 3 oz",
+    "now": "2026-11-09 13:30",
+    "source": "synthetic",
+    "tags": [
+      "pumping",
+      "units"
+    ],
+    "split": "dev",
+    "expected": {
+      "feedings": [],
+      "sleeps": [],
+      "diapers": [],
+      "pumping": [
+        {
+          "time_text": "1pm",
+          "time_24h": "13:00",
+          "duration_min": 20,
+          "left_amount": null,
+          "right_amount": null,
+          "total_amount": 3.0,
+          "unit": "oz"
+        }
+      ]
+    },
+    "should_clarify": false,
+    "label_notes": null
+  },
+  {
+    "id": "c34",
+    "note": "pumped a bit",
+    "now": "2026-11-09 15:00",
+    "source": "synthetic",
+    "tags": [
+      "pumping",
+      "ambiguous"
+    ],
+    "split": "dev",
+    "expected": {
+      "feedings": [],
+      "sleeps": [],
+      "diapers": [],
+      "pumping": [
+        {
+          "time_text": "unspecified",
+          "time_24h": null,
+          "duration_min": null,
+          "left_amount": null,
+          "right_amount": null,
+          "total_amount": null,
+          "unit": null
+        }
+      ]
+    },
+    "should_clarify": false,
+    "label_notes": "Vague pumping event logged with null amounts/duration"
+  },
+  {
+    "id": "c35",
+    "note": "pumped 60 L 50 R 15 min, then gave her 2 oz",
+    "now": "2026-11-09 16:00",
+    "source": "synthetic",
+    "tags": [
+      "pumping",
+      "units",
+      "multi_event"
+    ],
+    "split": "test",
+    "expected": {
+      "feedings": [
+        {
+          "time_text": "then",
+          "time_24h": null,
+          "method": "bottle_breastmilk",
+          "amount": 2.0,
+          "unit": "oz",
+          "duration_min": null,
+          "notes": null
+        }
+      ],
+      "sleeps": [],
+      "diapers": [],
+      "pumping": [
+        {
+          "time_text": "unspecified",
+          "time_24h": null,
+          "duration_min": 15,
+          "left_amount": 60.0,
+          "right_amount": 50.0,
+          "total_amount": 110.0,
+          "unit": "ml"
+        }
+      ]
+    },
+    "should_clarify": false,
+    "label_notes": null
+  },
+  {
+    "id": "c36",
+    "note": "pumped 3.5 oz 30 min ago",
+    "now": "2026-11-09 18:00",
+    "source": "synthetic",
+    "tags": [
+      "pumping",
+      "units",
+      "relative_time"
+    ],
+    "split": "test",
+    "expected": {
+      "feedings": [],
+      "sleeps": [],
+      "diapers": [],
+      "pumping": [
+        {
+          "time_text": "30 min ago",
+          "time_24h": "17:30",
+          "duration_min": null,
+          "left_amount": null,
+          "right_amount": null,
+          "total_amount": 3.5,
+          "unit": "oz"
+        }
+      ]
     },
     "should_clarify": false,
     "label_notes": null

@@ -4,7 +4,7 @@
 - Times: time_24h = best clock time given now. If AM vs PM can't be decided from context → null + should_clarify: true.
 - Relative times ("20 mins ago", "around 2ish"): resolve from now.
 - Amounts: copy as written with the unit (amount + unit). Never convert.
-- Not events (produce NO event): pumping, "no poop since…", plans ("will feed at 3").
+- Not events (produce NO event): "no poop since…", plans ("will feed at 3").
 - Vague counts ("lots of wet ones (4?)"): no events + should_clarify: true.
 - Not scored (label sensibly, Day 7 won't compare): time_text, notes, confidence, the clarification's wording.
 
@@ -27,6 +27,7 @@
 ## Rules added while labeling
 
 - one nursing session = one feeding. "nursed L ~15 min, then R 10 min" -> ONE feeding: method breast, time = start of the session, duration_min = total(25), notes = "L 15, R 10".
+- Pumping produces a pumping event, never a feeding. Record duration_min, left_amount, right_amount, total_amount, and unit exactly as written (if left and right are given without total, total = left + right). Vague pumping ("pumped a bit") → pumping event with amounts/duration null and should_clarify: false.
 - Ongoing sleep with unknown start ("she's still asleep") → NO sleep event + should_clarify: true (ask when she fell asleep). If the start is known but the end isn't ("down at 1:30, still asleep") → sleep with end_24h: null, no clarification.
 - Plans are not events ("will feed her at 3") → no event.
 - Vague counts ("maybe 3 or 4 diapers", "lots of wet ones") → NO events + should_clarify: true. Never pick a number.

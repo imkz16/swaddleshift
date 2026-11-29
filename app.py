@@ -1,15 +1,6 @@
-import datetime as dt
-
 import streamlit as st
 import db
 import extractor
-
-TYPE_ICONS = {
-    "feeding": "🍼 feeding",
-    "sleep": "😴 sleep",
-    "diaper": "🧷 diaper",
-    "pumping": "🧴 pumping",
-}
 
 st.set_page_config(page_title="SwaddleShift", page_icon="👶", layout="wide")
 
@@ -40,23 +31,6 @@ if st.session_state.get("pending"):
         st.warning(f"Clarification needed: {result.clarification_needed}")
 
     st.write(f"**Confidence:** {result.confidence:.2f} | **Cost:** ${cost:.6f}")
-    if result.pumping:
-        st.markdown("**🧴 Pumping preview:**")
-        st.dataframe(
-            [
-                {
-                    "time": p.time_24h or p.time_text,
-                    "minutes": p.duration_min,
-                    "left": p.left_amount,
-                    "right": p.right_amount,
-                    "total": p.total_amount,
-                    "unit": p.unit,
-                    "amount_ml": p.amount_ml,
-                }
-                for p in result.pumping
-            ],
-            use_container_width=True,
-        )
     st.json(result.model_dump())
 
     col_save, col_discard = st.columns([1, 1])
@@ -75,28 +49,10 @@ st.divider()
 
 # 3. Last 24 Hours Events Table
 st.subheader("Last 24 hours")
-now_dt = dt.datetime.now()
-today_totals = db.daily_totals(now_dt.date(), now_dt.date())
-today_pump_count = today_totals[0]["pumping_count"] if today_totals else 0
-today_pump_ml = today_totals[0]["pumping_ml"] if today_totals else 0.0
-
 events = db.recent_events(hours=24)
-pump_events = [e for e in events if e.get("type") == "pumping"]
-if pump_events:
-    last_ts = dt.datetime.fromisoformat(pump_events[0]["created_at"])
-    elapsed_min = max(int((now_dt - last_ts).total_seconds() // 60), 0)
-    ago_str = f"{elapsed_min // 60} h {elapsed_min % 60} m ago"
-else:
-    ago_str = "none in last 24 h"
-st.caption(f"Pumped today: {today_pump_count} sessions, {today_pump_ml:.1f} ml · last pump {ago_str}")
-
 if events:
     cols = ["created_at", "type", "time_24h", "method", "amount_ml", "duration_min", "kind", "notes"]
-    display_events = []
-    for e in events:
-        row = {col: e.get(col) for col in cols}
-        row["type"] = TYPE_ICONS.get(row["type"], row["type"])
-        display_events.append(row)
+    display_events = [{col: e.get(col) for col in cols} for e in events]
     st.dataframe(display_events, use_container_width=True)
 else:
     st.info("No events logged in the last 24 hours.")

@@ -1,0 +1,17 @@
+[Unit]
+Description=SwaddleShift Streamlit App
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=USERNAME
+WorkingDirectory=/home/USERNAME/swaddleshift
+Environment="PATH=/home/USERNAME/.local/bin:/usr/local/bin:/usr/bin:/bin"
+EnvironmentFile=/home/USERNAME/swaddleshift/.env
+ExecStart=/home/USERNAME/.local/bin/uv run streamlit run app.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

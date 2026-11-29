@@ -1,7 +1,7 @@
 """ Schemas for newborn-log extraction (protos for LLM output)"""
 import re
 from typing import Literal
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 OZ_TO_ML = 29.5725 # US fluid ounce
 
@@ -61,10 +61,49 @@ class SleepEvent(BaseModel):
     def _time(cls, v):
         return check_time(v)
 
+class PumpingEvent(BaseModel):
+    time_text: str = Field(description="The time exactly as written, or 'unspecified'.")
+    time_24h: str | None = Field(default=None, description="Best-guess clock time as HH:MM (24-hour), or null.")
+    duration_min: int | None = Field(default=None, ge=1, le=120, description="Pumping duration in minutes (1-120), or null.")
+    left_amount: float | None = Field(default=None, description="Left side amount in stated unit, or null.")
+    right_amount: float | None = Field(default=None, description="Right side amount in stated unit, or null.")
+    total_amount: float | None = Field(default=None, description="Total amount in stated unit, or null.")
+    unit: Literal["ml", "oz"] | None = Field(default=None, description="Unit of amounts ('ml' or 'oz'), or null.")
+
+    @field_validator("time_24h")
+    @classmethod
+    def _time(cls, v):
+        return check_time(v)
+
+    @model_validator(mode="after")
+    def _check_amounts(self):
+        if self.left_amount is not None and self.right_amount is not None:
+            expected = self.left_amount + self.right_amount
+            if self.total_amount is None:
+                self.total_amount = expected
+            elif abs(self.total_amount - expected) > 1.0:
+                raise ValueError(
+                    f"total_amount ({self.total_amount}) must match left + right ({expected}) within 1"
+                )
+        return self
+
+    @property
+    def amount_ml(self):
+        """Converted in code, never by the model."""
+        if self.total_amount is not None:
+            amt = self.total_amount
+        elif self.left_amount is not None or self.right_amount is not None:
+            amt = (self.left_amount or 0.0) + (self.right_amount or 0.0)
+        else:
+            return None
+        return round(amt * OZ_TO_ML, 1) if self.unit == "oz" else amt
+
+
 class ExtractionResult(BaseModel):
     feedings: list[FeedingEvent]
     sleeps: list[SleepEvent]
     diapers: list[DiaperEvent]
+    pumping: list[PumpingEvent] = Field(default_factory=list)
     clarification_needed: str | None = Field(
         description="One short question for the caregiver if something important is ambiguous; else null.")
     confidence: float = Field(ge=0.0, le=1.0, description="Confidence from 0 to 1 that every field is correct.")

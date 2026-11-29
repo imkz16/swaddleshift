@@ -1,6 +1,16 @@
+import datetime as dt
+
 import streamlit as st
 import db
 import extractor
+from schemas import ExtractionResult, PumpingEvent
+
+TYPE_ICONS = {
+    "feeding": "🍼 feeding",
+    "sleep": "😴 sleep",
+    "diaper": "🧷 diaper",
+    "pumping": "🧴 pumping",
+}
 
 st.set_page_config(page_title="SwaddleShift", page_icon="👶", layout="wide")
 
@@ -47,12 +57,72 @@ if st.session_state.get("pending"):
 
 st.divider()
 
+# 2b. Log pump / 吸奶 form (direct save, no Gemini call)
+st.subheader("Log pump / 吸奶")
+with st.form("pump_form"):
+    c1, c2, c3, c4, c5 = st.columns([1.2, 1, 1, 1, 1])
+    with c1:
+        pump_time = st.time_input("Start time", value=dt.datetime.now().time().replace(second=0, microsecond=0))
+    with c2:
+        pump_minutes = st.number_input("Minutes", min_value=1, max_value=120, value=15, step=1)
+    with c3:
+        left_amt = st.number_input("Left", min_value=0.0, value=0.0, step=5.0)
+    with c4:
+        right_amt = st.number_input("Right", min_value=0.0, value=0.0, step=5.0)
+    with c5:
+        pump_unit = st.radio("Unit", options=["ml", "oz"], horizontal=True)
+    pump_saved = st.form_submit_button("Save")
+
+if pump_saved:
+    hm = pump_time.strftime("%H:%M")
+    pump_ev = PumpingEvent(
+        time_text=hm,
+        time_24h=hm,
+        duration_min=int(pump_minutes),
+        left_amount=float(left_amt),
+        right_amount=float(right_amt),
+        total_amount=None,
+        unit=pump_unit,
+    )
+    pump_result = ExtractionResult(
+        feedings=[],
+        sleeps=[],
+        diapers=[],
+        pumping=[pump_ev],
+        clarification_needed=None,
+        confidence=1.0,
+    )
+    raw = f"pumped {left_amt} L {right_amt} R {pump_unit} for {pump_minutes} min at {hm}"
+    db.save(pump_result, raw_text=raw, source="ui_pump")
+    st.success("Pump session saved!")
+    st.rerun()
+
+st.divider()
+
 # 3. Last 24 Hours Events Table
 st.subheader("Last 24 hours")
+now_dt = dt.datetime.now()
+today_totals = db.daily_totals(now_dt.date(), now_dt.date())
+today_pump_count = today_totals[0]["pumping_count"] if today_totals else 0
+today_pump_ml = today_totals[0]["pumping_ml"] if today_totals else 0.0
+
 events = db.recent_events(hours=24)
+pump_events = [e for e in events if e.get("type") == "pumping"]
+if pump_events:
+    last_ts = dt.datetime.fromisoformat(pump_events[0]["created_at"])
+    elapsed_min = max(int((now_dt - last_ts).total_seconds() // 60), 0)
+    ago_str = f"{elapsed_min // 60} h {elapsed_min % 60} m ago"
+else:
+    ago_str = "none in last 24 h"
+st.caption(f"Pumped today: {today_pump_count} sessions, {today_pump_ml:.1f} ml · last pump {ago_str}")
+
 if events:
     cols = ["created_at", "type", "time_24h", "method", "amount_ml", "duration_min", "kind", "notes"]
-    display_events = [{col: e.get(col) for col in cols} for e in events]
+    display_events = []
+    for e in events:
+        row = {col: e.get(col) for col in cols}
+        row["type"] = TYPE_ICONS.get(row["type"], row["type"])
+        display_events.append(row)
     st.dataframe(display_events, use_container_width=True)
 else:
     st.info("No events logged in the last 24 hours.")

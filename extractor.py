@@ -7,14 +7,14 @@ from google.genai import types
 from pydantic import ValidationError
 
 import llm
-from schemas import DiaperEvent, ExtractionResult, FeedingEvent, SleepEvent
+from schemas import DiaperEvent, ExtractionResult, FeedingEvent, PumpingEvent, SleepEvent
 
 RULES = """You extract newborn-care events from a caregiver's messy note.
 Rules:
-- Return every feeding, sleep, and diaper event mentioned; use empty lists if there are none.
+- Return every feeding, sleep, diaper, and pumping event mentioned; use empty lists if there are none.
 - Copy times exactly as written into the *_text fields. Put your best 24_hour HH:MM guess in the *_24h fields, or null if you can't tell.
 - Copy amounts and units exactly as written. Never convert units.
-- Never invent events or values. Pumping milk is not a feeding.
+- Never invent events or values. Pumping produces a pumping event, never a feeding. Record duration and amounts exactly as written.
 - If something important is ambiguous, ask one short question in clarification_needed."""
 
 EXAMPLES = [
@@ -25,6 +25,7 @@ EXAMPLES = [
                                 amount=4, unit="oz", duration_min=None, notes=None)],
          sleeps=[],
          diapers=[DiaperEvent(time_text="unspecified", time_24h=None, kind="wet", notes=None)],
+         pumping=[],
          clarification_needed=None, confidence=0.9)),
     # 2. Breastfeeding with a duration + a blowout
     ("2026-11-05 10:15", "nursed R side 12 min around 9ish then huge blowout",
@@ -33,15 +34,28 @@ EXAMPLES = [
                                 amount=None, unit=None, duration_min=12, notes="right side")],
          sleeps=[],
          diapers=[DiaperEvent(time_text="after feeding", time_24h=None, kind="dirty", notes="blowout")],
+         pumping=[],
          clarification_needed=None, confidence=0.8)),
-    # 3. Pumping trap: pumping is NOT a feeding; the nap IS a sleep
+    # 3. Pumping trap: pumping produces a pumping event, NOT a feeding; the nap IS a sleep
     ("2026-11-05 15:00", "pumped 100ml. she napped 1-2:30",
      ExtractionResult(
          feedings=[],
          sleeps=[SleepEvent(start_text="1", start_24h="13:00", end_text="2:30", end_24h="14:30",
                             notes=None)],
          diapers=[],
+         pumping=[PumpingEvent(time_text="unspecified", time_24h=None, duration_min=None,
+                               left_amount=None, right_amount=None, total_amount=100, unit="ml")],
          clarification_needed=None, confidence=0.85)),
+    # 4. Pumping with L/R + duration followed by a feeding
+    ("2026-11-05 16:00", "pumped 60 L 50 R 15 min, then gave her 2 oz",
+     ExtractionResult(
+         feedings=[FeedingEvent(time_text="then", time_24h=None, method="bottle_breastmilk",
+                                amount=2, unit="oz", duration_min=None, notes=None)],
+         sleeps=[],
+         diapers=[],
+         pumping=[PumpingEvent(time_text="unspecified", time_24h=None, duration_min=15,
+                               left_amount=60, right_amount=50, total_amount=110, unit="ml")],
+         clarification_needed=None, confidence=0.9)),
 ]
 
 def render(now, note):

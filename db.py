@@ -51,6 +51,9 @@ def connect():
                 note TEXT NOT NULL
             )
         """)
+        cols = {row[1] for row in conn.execute("PRAGMA table_info(events)").fetchall()}
+        if "duration_min" not in cols:
+            conn.execute("ALTER TABLE events ADD COLUMN duration_min INTEGER")
     return conn
 
 
@@ -135,6 +138,26 @@ def save(result: ExtractionResult, raw_text: str, source: str = "text", now: dt.
                     d.notes,
                 ),
             )
+
+        for p in result.pumping:
+            conn.execute(
+                """
+                INSERT INTO events (entry_id, type, time_text, time_24h, end_24h, method, amount_ml, duration_min, kind, notes)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    entry_id,
+                    "pumping",
+                    p.time_text,
+                    p.time_24h,
+                    None,
+                    None,
+                    p.amount_ml,
+                    p.duration_min,
+                    None,
+                    None,
+                ),
+            )
     conn.close()
     return entry_id
 
@@ -210,4 +233,95 @@ def flagged(now: dt.datetime | None = None) -> list[dict]:
     rows = [dict(r) for r in cur.fetchall()]
     conn.close()
     return rows
+
+
+def _to_date_str(val: dt.date | dt.datetime | str) -> str:
+    if isinstance(val, dt.datetime):
+        return val.date().isoformat()
+    if isinstance(val, dt.date):
+        return val.isoformat()
+    return str(val)[:10]
+
+
+def _sleep_minutes(start_24h: str | None, end_24h: str | None) -> int:
+    if not start_24h or not end_24h:
+        return 0
+    sh, sm = map(int, start_24h.split(":"))
+    eh, em = map(int, end_24h.split(":"))
+    start_m = sh * 60 + sm
+    end_m = eh * 60 + em
+    if end_m < start_m:
+        end_m += 24 * 60
+    return end_m - start_m
+
+
+def daily_totals(
+    start: dt.date | dt.datetime | str,
+    end: dt.date | dt.datetime | str,
+) -> list[dict]:
+    """Return per-day totals for feeding, sleep, diaper, and pumping events between start and end (inclusive)."""
+    start_str = _to_date_str(start)
+    end_str = _to_date_str(end)
+
+    conn = connect()
+    cur = conn.execute(
+        """
+        SELECT events.*, substr(entries.created_at, 1, 10) AS day
+        FROM events
+        JOIN entries ON events.entry_id = entries.id
+        WHERE substr(entries.created_at, 1, 10) BETWEEN ? AND ?
+        ORDER BY day ASC, events.id ASC
+        """,
+        (start_str, end_str),
+    )
+    rows = [dict(r) for r in cur.fetchall()]
+    conn.close()
+
+    by_day: dict[str, dict] = {}
+    pump_durations: dict[str, list[int]] = {}
+    for r in rows:
+        day = r["day"]
+        if day not in by_day:
+            by_day[day] = {
+                "date": day,
+                "feeding_count": 0,
+                "feeding_ml": 0.0,
+                "sleep_min": 0,
+                "wet_diapers": 0,
+                "dirty_diapers": 0,
+                "pumping_count": 0,
+                "pumping_ml": 0.0,
+                "avg_pumping_min": None,
+            }
+            pump_durations[day] = []
+
+        agg = by_day[day]
+        etype = r["type"]
+        if etype == "feeding":
+            agg["feeding_count"] += 1
+            if r["amount_ml"] is not None:
+                agg["feeding_ml"] += float(r["amount_ml"])
+        elif etype == "sleep":
+            agg["sleep_min"] += _sleep_minutes(r["time_24h"], r["end_24h"])
+        elif etype == "diaper":
+            kind = r["kind"]
+            if kind in ("wet", "both"):
+                agg["wet_diapers"] += 1
+            if kind in ("dirty", "both"):
+                agg["dirty_diapers"] += 1
+        elif etype == "pumping":
+            agg["pumping_count"] += 1
+            if r["amount_ml"] is not None:
+                agg["pumping_ml"] += float(r["amount_ml"])
+            if r["duration_min"] is not None:
+                pump_durations[day].append(int(r["duration_min"]))
+
+    for day, agg in by_day.items():
+        agg["feeding_ml"] = round(agg["feeding_ml"], 1)
+        agg["pumping_ml"] = round(agg["pumping_ml"], 1)
+        durs = pump_durations[day]
+        if durs:
+            agg["avg_pumping_min"] = round(sum(durs) / len(durs), 1)
+
+    return list(by_day.values())
 

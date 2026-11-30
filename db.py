@@ -2,10 +2,41 @@ import datetime as dt
 import os
 from pathlib import Path
 import sqlite3
+from zoneinfo import ZoneInfo
 
 from schemas import ExtractionResult
 
 DB_PATH = Path(__file__).parent / "swaddleshift.db"
+
+
+def _to_epoch(ts: dt.datetime | None = None) -> float:
+    """Convert a datetime (or now) to a universal Unix epoch timestamp (seconds)."""
+    if ts is None:
+        return round(dt.datetime.now(dt.timezone.utc).timestamp(), 3)
+    if ts.tzinfo is None:
+        ts = ts.astimezone()
+    return round(ts.astimezone(dt.timezone.utc).timestamp(), 3)
+
+
+def parse_ts(val: float | int | str) -> dt.datetime:
+    """Parse a Unix epoch (or legacy ISO string) as an aware UTC datetime."""
+    if isinstance(val, (int, float)):
+        return dt.datetime.fromtimestamp(val, tz=dt.timezone.utc)
+    s = str(val).strip()
+    try:
+        return dt.datetime.fromtimestamp(float(s), tz=dt.timezone.utc)
+    except ValueError:
+        parsed = dt.datetime.fromisoformat(s)
+        if parsed.tzinfo is None:
+            return parsed.replace(tzinfo=dt.timezone.utc)
+        return parsed.astimezone(dt.timezone.utc)
+
+
+def format_local(val: float | int | str, tz_name: str | None = None) -> str:
+    """Format a stored timestamp in the given IANA timezone (or system local tz)."""
+    utc_dt = parse_ts(val)
+    local_dt = utc_dt.astimezone(ZoneInfo(tz_name)) if tz_name else utc_dt.astimezone()
+    return local_dt.strftime("%Y-%m-%d %H:%M")
 
 
 def connect():
@@ -20,7 +51,7 @@ def connect():
         conn.execute("""
             CREATE TABLE IF NOT EXISTS entries (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                created_at TEXT NOT NULL,
+                created_at REAL NOT NULL,
                 source TEXT NOT NULL,
                 raw_text TEXT NOT NULL,
                 extraction_json TEXT NOT NULL,
@@ -47,20 +78,24 @@ def connect():
             CREATE TABLE IF NOT EXISTS flags (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 entry_id INTEGER NOT NULL REFERENCES entries(id),
-                created_at TEXT NOT NULL,
+                created_at REAL NOT NULL,
                 note TEXT NOT NULL
             )
         """)
         cols = {row[1] for row in conn.execute("PRAGMA table_info(events)").fetchall()}
         if "duration_min" not in cols:
             conn.execute("ALTER TABLE events ADD COLUMN duration_min INTEGER")
+        # Migrate any legacy ISO-text created_at rows to numeric epoch seconds
+        for tbl in ("entries", "flags"):
+            for row in conn.execute(f"SELECT id, created_at FROM {tbl} WHERE typeof(created_at) = 'text'").fetchall():
+                epoch = round(parse_ts(row[1]).timestamp(), 3)
+                conn.execute(f"UPDATE {tbl} SET created_at = ? WHERE id = ?", (epoch, row[0]))
     return conn
 
 
 def save(result: ExtractionResult, raw_text: str, source: str = "text", now: dt.datetime | None = None) -> int:
     """Save an extraction result and its events, returning the entry id."""
-    now = now or dt.datetime.now()
-    created_at = now.isoformat()
+    created_at = _to_epoch(now)
     conn = connect()
     with conn:
         cur = conn.execute(
@@ -164,8 +199,7 @@ def save(result: ExtractionResult, raw_text: str, source: str = "text", now: dt.
 
 def recent_events(hours: int = 24, now: dt.datetime | None = None) -> list[dict]:
     """Return events from entries created in the last `hours` hours."""
-    now = now or dt.datetime.now()
-    cutoff = (now - dt.timedelta(hours=hours)).isoformat()
+    cutoff = _to_epoch(now) - hours * 3600
     conn = connect()
     cur = conn.execute(
         """
@@ -184,8 +218,7 @@ def recent_events(hours: int = 24, now: dt.datetime | None = None) -> list[dict]
 
 def flag(entry_id: int, note: str, now: dt.datetime | None = None) -> int:
     """Flag an entry with a note on what was wrong."""
-    now = now or dt.datetime.now()
-    created_at = now.isoformat()
+    created_at = _to_epoch(now)
     conn = connect()
     with conn:
         cur = conn.execute(
@@ -202,8 +235,7 @@ def flag(entry_id: int, note: str, now: dt.datetime | None = None) -> int:
 
 def recent_entries(hours: int = 24, now: dt.datetime | None = None) -> list[dict]:
     """Return entries from the last `hours` hours, newest first."""
-    now = now or dt.datetime.now()
-    cutoff = (now - dt.timedelta(hours=hours)).isoformat()
+    cutoff = _to_epoch(now) - hours * 3600
     conn = connect()
     cur = conn.execute(
         """
@@ -260,19 +292,22 @@ def daily_totals(
     end: dt.date | dt.datetime | str,
 ) -> list[dict]:
     """Return per-day totals for feeding, sleep, diaper, and pumping events between start and end (inclusive)."""
-    start_str = _to_date_str(start)
-    end_str = _to_date_str(end)
+    start_date = dt.date.fromisoformat(_to_date_str(start))
+    end_date = dt.date.fromisoformat(_to_date_str(end))
+    local_tz = dt.datetime.now().astimezone().tzinfo
+    start_epoch = dt.datetime.combine(start_date, dt.time(0, 0), tzinfo=local_tz).timestamp()
+    end_epoch = dt.datetime.combine(end_date + dt.timedelta(days=1), dt.time(0, 0), tzinfo=local_tz).timestamp()
 
     conn = connect()
     cur = conn.execute(
         """
-        SELECT events.*, substr(entries.created_at, 1, 10) AS day
+        SELECT events.*, entries.created_at
         FROM events
         JOIN entries ON events.entry_id = entries.id
-        WHERE substr(entries.created_at, 1, 10) BETWEEN ? AND ?
-        ORDER BY day ASC, events.id ASC
+        WHERE entries.created_at >= ? AND entries.created_at < ?
+        ORDER BY entries.created_at ASC, events.id ASC
         """,
-        (start_str, end_str),
+        (start_epoch, end_epoch),
     )
     rows = [dict(r) for r in cur.fetchall()]
     conn.close()
@@ -280,7 +315,7 @@ def daily_totals(
     by_day: dict[str, dict] = {}
     pump_durations: dict[str, list[int]] = {}
     for r in rows:
-        day = r["day"]
+        day = parse_ts(r["created_at"]).astimezone(local_tz).date().isoformat()
         if day not in by_day:
             by_day[day] = {
                 "date": day,

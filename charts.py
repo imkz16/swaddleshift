@@ -1,10 +1,16 @@
 """Pure data-aggregation and Altair chart builders for SwaddleShift."""
 import datetime as dt
+from zoneinfo import ZoneInfo
 
 import altair as alt
 import pandas as pd
 
 import db
+
+
+def _to_local_dt(iso_str: str, tz: str | None = None) -> dt.datetime:
+    utc_dt = db.parse_ts(iso_str)
+    return utc_dt.astimezone(ZoneInfo(tz)) if tz else utc_dt.astimezone()
 
 
 def _parse_hhmm(hhmm: str) -> tuple[int, int]:
@@ -19,10 +25,11 @@ def _hour_float(hhmm: str | None, fallback_dt: dt.datetime) -> float:
     return round(fallback_dt.hour + fallback_dt.minute / 60.0, 2)
 
 
-def _fetch_events(start_date: dt.date, end_date: dt.date) -> list[dict]:
-    """Fetch events with a 1-day buffer on each side for midnight-crossing sleeps."""
-    buf_start = (start_date - dt.timedelta(days=1)).isoformat()
-    buf_end = (end_date + dt.timedelta(days=2)).isoformat()
+def _fetch_events(start_date: dt.date, end_date: dt.date, tz: str | None = None) -> list[dict]:
+    """Fetch events with a 1-day buffer on each side for timezone offsets and midnight sleeps."""
+    tzinfo = ZoneInfo(tz) if tz else dt.datetime.now().astimezone().tzinfo
+    buf_start = dt.datetime.combine(start_date - dt.timedelta(days=1), dt.time(0, 0), tzinfo=tzinfo)
+    buf_end = dt.datetime.combine(end_date + dt.timedelta(days=2), dt.time(0, 0), tzinfo=tzinfo)
     conn = db.connect()
     cur = conn.execute(
         """
@@ -32,21 +39,21 @@ def _fetch_events(start_date: dt.date, end_date: dt.date) -> list[dict]:
         WHERE entries.created_at >= ? AND entries.created_at < ?
         ORDER BY entries.created_at ASC, events.id ASC
         """,
-        (buf_start, buf_end),
+        (buf_start.timestamp(), buf_end.timestamp()),
     )
     rows = [dict(r) for r in cur.fetchall()]
     conn.close()
     return rows
 
 
-def _sleep_segments(row: dict) -> list[tuple[dt.date, float, float, int]]:
+def _sleep_segments(row: dict, tz: str | None = None) -> list[tuple[dt.date, float, float, int]]:
     """Split a sleep event into (date, start_hour, end_hour, minutes) segments per calendar day."""
     s_str = row.get("time_24h")
     e_str = row.get("end_24h")
     if not s_str or not e_str:
         return []
 
-    entry_dt = dt.datetime.fromisoformat(row["created_at"])
+    entry_dt = _to_local_dt(row["created_at"], tz)
     sh, sm = _parse_hhmm(s_str)
     eh, em = _parse_hhmm(e_str)
     s_time = dt.time(sh, sm)
@@ -86,10 +93,10 @@ def _sleep_segments(row: dict) -> list[tuple[dt.date, float, float, int]]:
     return segments
 
 
-def weekly_series(end_date: dt.date, days: int = 7) -> list[dict]:
+def weekly_series(end_date: dt.date, days: int = 7, tz: str | None = None) -> list[dict]:
     """Return per-day totals for `days` days ending on `end_date` (zeros for empty days)."""
     start_date = end_date - dt.timedelta(days=days - 1)
-    raw_rows = _fetch_events(start_date, end_date)
+    raw_rows = _fetch_events(start_date, end_date, tz=tz)
 
     by_day: dict[dt.date, dict] = {}
     pump_durs: dict[dt.date, list[int]] = {}
@@ -113,12 +120,12 @@ def weekly_series(end_date: dt.date, days: int = 7) -> list[dict]:
     for row in raw_rows:
         etype = row["type"]
         if etype == "sleep":
-            for seg_date, _, _, mins in _sleep_segments(row):
+            for seg_date, _, _, mins in _sleep_segments(row, tz=tz):
                 if seg_date in by_day:
                     by_day[seg_date]["sleep_min"] += mins
             continue
 
-        ev_date = dt.datetime.fromisoformat(row["created_at"]).date()
+        ev_date = _to_local_dt(row["created_at"], tz).date()
         if ev_date not in by_day:
             continue
 
@@ -151,20 +158,20 @@ def weekly_series(end_date: dt.date, days: int = 7) -> list[dict]:
     return [by_day[start_date + dt.timedelta(days=i)] for i in range(days)]
 
 
-def daily_summary(date: dt.date) -> dict:
+def daily_summary(date: dt.date, tz: str | None = None) -> dict:
     """Return metric-card values for a single local calendar day."""
-    return weekly_series(date, days=1)[0]
+    return weekly_series(date, days=1, tz=tz)[0]
 
 
-def day_timeline(date: dt.date) -> list[dict]:
+def day_timeline(date: dt.date, tz: str | None = None) -> list[dict]:
     """Return timeline rows for a 24-hour axis (0..24) on `date`."""
-    raw_rows = _fetch_events(date, date)
+    raw_rows = _fetch_events(date, date, tz=tz)
     timeline: list[dict] = []
 
     for row in raw_rows:
         etype = row["type"]
         if etype == "sleep":
-            for seg_date, sh, eh, mins in _sleep_segments(row):
+            for seg_date, sh, eh, mins in _sleep_segments(row, tz=tz):
                 if seg_date == date:
                     timeline.append({
                         "type": "sleep",
@@ -176,7 +183,7 @@ def day_timeline(date: dt.date) -> list[dict]:
                     })
             continue
 
-        entry_dt = dt.datetime.fromisoformat(row["created_at"])
+        entry_dt = _to_local_dt(row["created_at"], tz)
         if entry_dt.date() != date:
             continue
 
@@ -204,16 +211,16 @@ def day_timeline(date: dt.date) -> list[dict]:
     return timeline
 
 
-def pump_sessions(end_date: dt.date, days: int = 7) -> list[dict]:
+def pump_sessions(end_date: dt.date, days: int = 7, tz: str | None = None) -> list[dict]:
     """Return time of day and ml for each pumping session in the last `days` days."""
     start_date = end_date - dt.timedelta(days=days - 1)
-    raw_rows = _fetch_events(start_date, end_date)
+    raw_rows = _fetch_events(start_date, end_date, tz=tz)
     sessions: list[dict] = []
 
     for row in raw_rows:
         if row["type"] != "pumping":
             continue
-        entry_dt = dt.datetime.fromisoformat(row["created_at"])
+        entry_dt = _to_local_dt(row["created_at"], tz)
         if not (start_date <= entry_dt.date() <= end_date):
             continue
         if row.get("amount_ml") is None:

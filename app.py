@@ -1,4 +1,6 @@
 import datetime as dt
+import os
+from zoneinfo import ZoneInfo
 
 import streamlit as st
 import charts
@@ -7,7 +9,14 @@ import extractor
 
 st.set_page_config(page_title="SwaddleShift", page_icon="👶", layout="wide")
 
+
+def _user_tz() -> str:
+    return getattr(st.context, "timezone", None) or os.getenv("SWADDLE_TZ", "America/New_York")
+
+
+user_tz = _user_tz()
 page = st.sidebar.radio("Page", ["Log", "Charts"])
+st.sidebar.caption(f"Timezone: {user_tz}")
 
 if page == "Log":
     st.title("👶 SwaddleShift")
@@ -24,7 +33,8 @@ if page == "Log":
 
     if submitted and note.strip():
         with st.spinner("Extracting..."):
-            result, r = extractor.extract(note.strip())
+            local_now = dt.datetime.now(ZoneInfo(user_tz)).replace(tzinfo=None)
+            result, r = extractor.extract(note.strip(), now=local_now)
             st.session_state["pending"] = (note.strip(), result, r.cost_usd)
 
     # 2. Pending Extraction Card
@@ -58,7 +68,11 @@ if page == "Log":
     events = db.recent_events(hours=24)
     if events:
         cols = ["created_at", "type", "time_24h", "method", "amount_ml", "duration_min", "kind", "notes"]
-        display_events = [{col: e.get(col) for col in cols} for e in events]
+        display_events = []
+        for e in events:
+            row = {col: e.get(col) for col in cols}
+            row["created_at"] = db.format_local(e["created_at"], user_tz)
+            display_events.append(row)
         st.dataframe(display_events, use_container_width=True)
     else:
         st.info("No events logged in the last 24 hours.")
@@ -69,7 +83,10 @@ if page == "Log":
     st.subheader("Something wrong?")
     entries = db.recent_entries(hours=24)
     if entries:
-        options = {e["id"]: f"#{e['id']} ({e['created_at'][:16]}): {e['raw_text']}" for e in entries}
+        options = {
+            e["id"]: f"#{e['id']} ({db.format_local(e['created_at'], user_tz)}): {e['raw_text']}"
+            for e in entries
+        }
         selected_id = st.selectbox(
             "Pick an entry to flag:",
             options=list(options.keys()),
@@ -89,24 +106,24 @@ if page == "Log":
 else:
     st.title("📊 Charts")
     daily_tab, weekly_tab = st.tabs(["Daily", "Weekly"])
+    today = dt.datetime.now(ZoneInfo(user_tz)).date()
 
     with daily_tab:
-        sel_date = st.date_input("Date", value=dt.date.today())
-        summary = charts.daily_summary(sel_date)
+        sel_date = st.date_input("Date", value=today)
+        summary = charts.daily_summary(sel_date, tz=user_tz)
         c1, c2, c3, c4 = st.columns(4)
         c1.metric("Fed (ml)", f"{summary['feeding_ml']:.0f}", f"{summary['feeding_count']} feeds")
         c2.metric("Sleep (h)", f"{summary['sleep_hours']:.1f}", f"{summary['sleep_min']} min")
         c3.metric("Diapers", summary["diaper_count"], f"{summary['wet_diapers']}W / {summary['dirty_diapers']}D")
         c4.metric("Pumped (ml)", f"{summary['pumping_ml']:.0f}", f"{summary['pumping_count']} sessions")
 
-        tl_rows = charts.day_timeline(sel_date)
+        tl_rows = charts.day_timeline(sel_date, tz=user_tz)
         st.altair_chart(charts.timeline_chart(tl_rows), use_container_width=True)
 
     with weekly_tab:
-        today = dt.date.today()
         # Calendar week (Monday..Sunday)
         week_end = today + dt.timedelta(days=6 - today.weekday())
-        week_rows = charts.weekly_series(week_end, days=7)
+        week_rows = charts.weekly_series(week_end, days=7, tz=user_tz)
 
         st.altair_chart(
             charts.bar_with_sessions_chart(
@@ -135,7 +152,7 @@ else:
             use_container_width=True,
         )
         st.altair_chart(
-            charts.pump_scatter_chart(charts.pump_sessions(today, days=7)),
+            charts.pump_scatter_chart(charts.pump_sessions(today, days=7, tz=user_tz)),
             use_container_width=True,
         )
 

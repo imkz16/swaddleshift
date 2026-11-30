@@ -127,3 +127,30 @@ def test_day_boundary_2359_vs_0001(tmp_path, monkeypatch):
     assert s1["feeding_count"] == 1 and s1["feeding_ml"] == 60.0 and s1["diaper_count"] == 0
     assert s2["feeding_count"] == 1 and s2["feeding_ml"] == 90.0 and s2["diaper_count"] == 1
 
+
+def test_utc_storage_displays_in_target_timezone(tmp_path, monkeypatch):
+    _use_tmp_db(tmp_path, monkeypatch)
+    # 2026-11-30 00:15 UTC == 2026-11-29 19:15 EST
+    utc_ts = dt.datetime(2026, 11, 30, 0, 15, tzinfo=dt.timezone.utc)
+    db.save(
+        ExtractionResult(
+            feedings=[FeedingEvent(time_text="7:15pm", time_24h="19:15", method="bottle_formula", amount=90, unit="ml", duration_min=None, notes=None)],
+            sleeps=[],
+            diapers=[],
+            pumping=[],
+            clarification_needed=None,
+            confidence=1.0,
+        ),
+        raw_text="7:15pm 90ml",
+        now=utc_ts,
+    )
+
+    events = db.recent_events(hours=24, now=utc_ts)
+    assert events[0]["created_at"] == utc_ts.timestamp()
+    assert db.format_local(events[0]["created_at"], "America/New_York") == "2026-11-29 19:15"
+
+    est_nov29 = charts.daily_summary(dt.date(2026, 11, 29), tz="America/New_York")
+    est_nov30 = charts.daily_summary(dt.date(2026, 11, 30), tz="America/New_York")
+    assert est_nov29["feeding_count"] == 1
+    assert est_nov30["feeding_count"] == 0
+

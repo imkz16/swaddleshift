@@ -5,7 +5,8 @@ from zoneinfo import ZoneInfo
 import streamlit as st
 import charts
 import db
-import extractor
+from graph import build as graph_build
+from rag import answer as rag_answer
 
 st.set_page_config(page_title="SwaddleShift", page_icon="👶", layout="wide")
 
@@ -22,20 +23,50 @@ if page == "Log":
     st.title("👶 SwaddleShift")
     st.caption("Newborn log & caregiver copilot")
 
-    # Ensure pending state is initialized
+    # Ensure pending and last_result state are initialized
     if "pending" not in st.session_state:
         st.session_state["pending"] = None
+    if "last_result" not in st.session_state:
+        st.session_state["last_result"] = None
 
     # 1. Extraction Form
     with st.form("extract_form"):
         note = st.text_area("What happened?", placeholder="e.g. fed 60ml formula at 2pm, wet diaper at 2:30", height=100)
-        submitted = st.form_submit_button("Extract")
+        submitted = st.form_submit_button("Send")
 
     if submitted and note.strip():
-        with st.spinner("Extracting..."):
+        with st.spinner("Working..."):
             local_now = dt.datetime.now(ZoneInfo(user_tz)).replace(tzinfo=None)
-            result, r = extractor.extract(note.strip(), now=local_now)
-            st.session_state["pending"] = (note.strip(), result, r.cost_usd)
+            out = graph_build.run(
+                note.strip(),
+                now=local_now,
+                age_days=rag_answer._default_age_days(),
+            )
+            if out.get("extraction") is not None:
+                st.session_state["pending"] = (
+                    note.strip(),
+                    out["extraction"],
+                    out.get("extraction_cost", 0.0),
+                )
+            st.session_state["last_result"] = {
+                "text": note.strip(),
+                "answer": out.get("answer"),
+                "guard_message": out.get("guard_message"),
+                "route": out.get("route"),
+                "route_source": out.get("route_source"),
+            }
+
+    if st.session_state.get("last_result"):
+        lr = st.session_state["last_result"]
+        if lr.get("guard_message"):
+            st.error(lr["guard_message"])
+        if lr.get("answer") and lr.get("answer") != lr.get("guard_message"):
+            st.info(lr["answer"])
+        col_cap, col_btn = st.columns([4, 1])
+        col_cap.caption(f"Route: {lr.get('route')} ({lr.get('route_source')})")
+        if col_btn.button("Wrong type?"):
+            db.flag_route(lr["text"], lr.get("route") or "", lr.get("route_source"))
+            st.success("Route flagged!")
 
     # 2. Pending Extraction Card
     if st.session_state.get("pending"):

@@ -82,6 +82,15 @@ def connect():
                 note TEXT NOT NULL
             )
         """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS route_flags (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                created_at REAL NOT NULL,
+                text TEXT NOT NULL,
+                route TEXT NOT NULL,
+                route_source TEXT
+            )
+        """)
         cols = {row[1] for row in conn.execute("PRAGMA table_info(events)").fetchall()}
         if "duration_min" not in cols:
             conn.execute("ALTER TABLE events ADD COLUMN duration_min INTEGER")
@@ -227,6 +236,28 @@ def flag(entry_id: int, note: str, now: dt.datetime | None = None) -> int:
             VALUES (?, ?, ?)
             """,
             (entry_id, created_at, note),
+        )
+        flag_id = cur.lastrowid
+    conn.close()
+    return flag_id
+
+
+def flag_route(
+    text: str,
+    route: str,
+    route_source: str | None = None,
+    now: dt.datetime | None = None,
+) -> int:
+    """Flag a routed input with the route and source that were chosen."""
+    created_at = _to_epoch(now)
+    conn = connect()
+    with conn:
+        cur = conn.execute(
+            """
+            INSERT INTO route_flags (created_at, text, route, route_source)
+            VALUES (?, ?, ?, ?)
+            """,
+            (created_at, text, route, route_source),
         )
         flag_id = cur.lastrowid
     conn.close()

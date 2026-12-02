@@ -4,7 +4,7 @@ from agent import clock
 from rag import answer as rag_answer
 
 MAX_ITEMS = 20
-VALID_EVENT_TYPES = ("feeding", "sleep", "diaper")
+VALID_EVENT_TYPES = ("feeding", "sleep", "diaper", "pumping")
 
 
 def _validate_hours(hours: int) -> dict | None:
@@ -84,6 +84,31 @@ def diaper_summary(hours: int = 24) -> dict:
     }
 
 
+def pumping_summary(hours: int = 24) -> dict:
+    """Summarize pumping sessions (count, total ml, average minutes) and the latest session in the last hours hours."""
+    if err := _validate_hours(hours):
+        return err
+
+    rows = [r for r in db.recent_events(hours=hours, now=clock.now()) if r.get("type") == "pumping"]
+    total_ml = 0.0
+    durations: list[int] = []
+    for r in rows:
+        if r.get("amount_ml") is not None:
+            total_ml += float(r["amount_ml"])
+        if r.get("duration_min") is not None:
+            durations.append(int(r["duration_min"]))
+
+    avg_dur = round(sum(durations) / len(durations), 1) if durations else None
+    latest = rows[0] if rows else None
+    return {
+        "hours": hours,
+        "count": len(rows),
+        "total_ml": round(total_ml, 1),
+        "avg_duration_min": avg_dur,
+        "latest": latest,
+    }
+
+
 def search_guidelines(question: str) -> dict:
     """Search the pediatric guideline corpus to answer a caregiving question and return {found, answer, citations}."""
     if not isinstance(question, str) or not question.strip():
@@ -98,6 +123,13 @@ def search_guidelines(question: str) -> dict:
 
 TOOLS = {
     fn.__name__: fn
-    for fn in (recent_events, feeding_summary, sleep_summary, diaper_summary, search_guidelines)
+    for fn in (
+        recent_events,
+        feeding_summary,
+        sleep_summary,
+        diaper_summary,
+        pumping_summary,
+        search_guidelines,
+    )
 }
 

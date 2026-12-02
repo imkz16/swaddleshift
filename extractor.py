@@ -79,11 +79,12 @@ CONFIG_V0 = types.GenerateContentConfig(
 CONFIG_V1 = types.GenerateContentConfig(
     system_instruction=SYSTEM_V1,
     response_mime_type="application/json",
-    response_json_schema=SCHEMA
+    response_json_schema=SCHEMA,
+    thinking_config=types.ThinkingConfig(thinking_level=types.ThinkingLevel.LOW),
 )
 
 
-def extract(note, now=None, version="v1", model="gemini-flash-latest"):
+def extract(note, now=None, version="v1", model="gemini-3.5-flash-lite"):
     now = now or dt.datetime.now()
     stamp = f"{now:%Y-%m-%d %H:%M}"
     if version == "v0":

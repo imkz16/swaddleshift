@@ -16,3 +16,6 @@ evals/runs/
 rag/index/
 runs/
 evals/rag_label_sheet.md
+
+*.db.bak
+.DS_Store

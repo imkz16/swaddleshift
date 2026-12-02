@@ -16,6 +16,7 @@ DB_PATH = Path(__file__).parent / "swaddleshift.db"
 PRICES = {
     "gemini-flash-latest": {"input": 0.75, "cached": 0.075, "output": 3.75},
     "gemini-pro-latest": {"input": 2, "cached": 0.2, "output": 10},
+    "gemini-3.5-flash-lite": {"input": 0.3, "cached": 0.3, "output": 2.5}
 }
 
 _client = None

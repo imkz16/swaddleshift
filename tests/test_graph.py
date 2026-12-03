@@ -69,3 +69,4 @@ def test_graph_paths_and_guard(monkeypatch):
     out_guard = gb.run("temp 100.6", age_days=20)
     assert out_guard["guard_kind"] == "red_flag"
     assert out_guard["guard_message"] == RED_FLAG_MESSAGE
+

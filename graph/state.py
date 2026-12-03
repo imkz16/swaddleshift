@@ -16,3 +16,4 @@ class AppState(TypedDict, total=False):
     extraction_cost: float
     answer: str
     agent_trace: list[str]
+

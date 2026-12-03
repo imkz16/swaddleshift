@@ -23,3 +23,4 @@ from graph.router import rule_route
 )
 def test_rule_route(text, expected):
     assert rule_route(text) == expected
+

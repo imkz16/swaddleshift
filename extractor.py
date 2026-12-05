@@ -56,6 +56,23 @@ EXAMPLES = [
          pumping=[PumpingEvent(time_text="unspecified", time_24h=None, duration_min=15,
                                left_amount=60, right_amount=50, total_amount=110, unit="ml")],
          clarification_needed=None, confidence=0.9)),
+    # 5. Vague count: don't guess a number; ask for clarification
+    ("2026-11-05 19:00", "lots of poop today, maybe 3 or 4 diapers",
+     ExtractionResult(
+         feedings=[],
+         sleeps=[],
+         diapers=[],
+         pumping=[],
+         clarification_needed="How many dirty diapers were there?", confidence=0.7)),
+    # 6. Unclear feeding amount: log the feeding with null amount and ask for clarification
+    ("2026-11-05 15:00", "gave her a bottle at 2, not sure how much",
+     ExtractionResult(
+         feedings=[FeedingEvent(time_text="at 2", time_24h="14:00", method="bottle_unknown",
+                                amount=None, unit=None, duration_min=None, notes=None)],
+         sleeps=[],
+         diapers=[],
+         pumping=[],
+         clarification_needed="How much did she drink?", confidence=0.8)),
 ]
 
 def render(now, note):

@@ -1,12 +1,15 @@
 import datetime as dt
+import math
 import os
 from zoneinfo import ZoneInfo
 
 import streamlit as st
+from pydantic import ValidationError
 import charts
 import db
 from graph import build as graph_build
 from rag import answer as rag_answer
+from schemas import ExtractionResult
 
 st.set_page_config(page_title="SwaddleShift", page_icon="👶", layout="wide")
 
@@ -111,17 +114,60 @@ if page == "Log":
             st.warning(f"Clarification needed: {result.clarification_needed}")
 
         st.write(f"**Confidence:** {result.confidence:.2f} | **Cost:** ${cost:.6f}")
-        st.json(result.model_dump())
+
+        raw_dump = result.model_dump()
+        edited_tables: dict[str, list[dict]] = {}
+        editor_prefix = st.session_state.get("thread_id") or "pending"
+        for field in ("feedings", "sleeps", "diapers", "pumping"):
+            rows = raw_dump.get(field) or []
+            if rows:
+                st.caption(field.capitalize())
+                edited_tables[field] = st.data_editor(
+                    rows,
+                    num_rows="dynamic",
+                    use_container_width=True,
+                    key=f"edit_{field}_{editor_prefix}",
+                )
+            else:
+                edited_tables[field] = []
 
         col_save, col_discard = st.columns([1, 1])
         with col_save:
             if st.button("Save", type="primary", use_container_width=True, disabled=bool(pending_q)):
-                db.save(result, raw_text=pending_note, source="ui")
-                st.session_state["pending"] = None
-                st.session_state["thread_id"] = None
-                st.session_state["pending_question"] = None
-                st.success("Entry saved!")
-                st.rerun()
+                def _clean_rows(rlist: list[dict]) -> list[dict]:
+                    cleaned = []
+                    for row in rlist:
+                        cleaned.append({
+                            k: (None if isinstance(v, float) and math.isnan(v) else v)
+                            for k, v in row.items()
+                        })
+                    return cleaned
+
+                rebuilt = {
+                    "feedings": _clean_rows(edited_tables["feedings"]),
+                    "sleeps": _clean_rows(edited_tables["sleeps"]),
+                    "diapers": _clean_rows(edited_tables["diapers"]),
+                    "pumping": _clean_rows(edited_tables["pumping"]),
+                    "clarification_needed": result.clarification_needed,
+                    "confidence": result.confidence,
+                }
+                try:
+                    edited_result = ExtractionResult.model_validate(rebuilt)
+                except ValidationError as exc:
+                    st.error(f"Validation error: {exc}")
+                else:
+                    entry_id = db.save(edited_result, raw_text=pending_note, source="ui")
+                    if edited_result != result:
+                        db.record_correction(
+                            entry_id,
+                            result.model_dump_json(),
+                            edited_result.model_dump_json(),
+                        )
+                    st.session_state["pending"] = None
+                    st.session_state["thread_id"] = None
+                    st.session_state["pending_question"] = None
+                    st.success("Entry saved!")
+                    st.rerun()
         with col_discard:
             if st.button("Discard", use_container_width=True):
                 st.session_state["pending"] = None

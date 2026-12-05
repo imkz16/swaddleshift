@@ -91,6 +91,15 @@ def connect():
                 route_source TEXT
             )
         """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS corrections (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                entry_id INTEGER NOT NULL REFERENCES entries(id),
+                created_at REAL NOT NULL,
+                original_json TEXT NOT NULL,
+                edited_json TEXT NOT NULL
+            )
+        """)
         cols = {row[1] for row in conn.execute("PRAGMA table_info(events)").fetchall()}
         if "duration_min" not in cols:
             conn.execute("ALTER TABLE events ADD COLUMN duration_min INTEGER")
@@ -262,6 +271,28 @@ def flag_route(
         flag_id = cur.lastrowid
     conn.close()
     return flag_id
+
+
+def record_correction(
+    entry_id: int,
+    original_json: str,
+    edited_json: str,
+    now: dt.datetime | None = None,
+) -> int:
+    """Record a user correction comparing original vs edited extraction JSON."""
+    created_at = _to_epoch(now)
+    conn = connect()
+    with conn:
+        cur = conn.execute(
+            """
+            INSERT INTO corrections (entry_id, created_at, original_json, edited_json)
+            VALUES (?, ?, ?, ?)
+            """,
+            (entry_id, created_at, original_json, edited_json),
+        )
+        correction_id = cur.lastrowid
+    conn.close()
+    return correction_id
 
 
 def recent_entries(hours: int = 24, now: dt.datetime | None = None) -> list[dict]:

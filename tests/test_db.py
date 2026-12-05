@@ -151,6 +151,28 @@ def test_flag_and_flagged(tmp_path, monkeypatch):
     assert flagged_rows[0]["raw_text"] == raw_note
 
 
+def test_record_correction(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "test.db")
+    monkeypatch.delenv("SWADDLE_DB", raising=False)
+
+    orig = make_result(
+        diapers=[DiaperEvent(time_text="2pm", time_24h="14:00", kind="wet", notes=None)]
+    )
+    edited = make_result(
+        diapers=[DiaperEvent(time_text="2pm", time_24h="14:00", kind="dirty", notes=None)]
+    )
+    entry_id = db.save(edited, raw_text="diaper at 2pm")
+    corr_id = db.record_correction(entry_id, orig.model_dump_json(), edited.model_dump_json())
+    assert isinstance(corr_id, int) and corr_id > 0
+
+    conn = db.connect()
+    row = dict(conn.execute("SELECT * FROM corrections WHERE id = ?", (corr_id,)).fetchone())
+    conn.close()
+    assert row["entry_id"] == entry_id
+    assert row["original_json"] == orig.model_dump_json()
+    assert row["edited_json"] == edited.model_dump_json()
+
+
 def test_recent_entries_ordering(tmp_path, monkeypatch):
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "test.db")
 

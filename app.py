@@ -7,6 +7,7 @@ import streamlit as st
 from pydantic import ValidationError
 import charts
 import db
+import handoff
 from graph import build as graph_build
 from rag import answer as rag_answer
 from schemas import ExtractionResult
@@ -179,6 +180,19 @@ if page == "Log":
 
     # 3. Last 24 Hours Events Table
     st.subheader("Last 24 hours")
+    if st.button("🔄 Shift handoff"):
+        with st.spinner("Summarizing shift..."):
+            local_now = dt.datetime.now(ZoneInfo(user_tz)).replace(tzinfo=None)
+            st.session_state["handoff"] = handoff.handoff_summary(local_now)
+
+    if st.session_state.get("handoff"):
+        ho = st.session_state["handoff"]
+        with st.expander("Shift handoff", expanded=True):
+            for b in ho["bullets"]:
+                st.markdown(f"- {b}")
+            if ho.get("fallback"):
+                st.caption("(plain summary)")
+
     events = db.recent_events(hours=24)
     if events:
         cols = ["created_at", "type", "time_24h", "method", "amount_ml", "duration_min", "kind", "notes"]

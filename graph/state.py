@@ -16,4 +16,8 @@ class AppState(TypedDict, total=False):
     extraction_cost: float
     answer: str
     agent_trace: list[str]
+    thread_id: str
+    clarify_rounds: int
+    note_used: str
+    clarification_skipped: bool
 

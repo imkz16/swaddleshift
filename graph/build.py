@@ -1,8 +1,11 @@
 """LangGraph workflow connecting guard, router, extractor, and agent."""
 import argparse
 import datetime as dt
+import uuid
 
+from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
+from langgraph.types import Command, interrupt
 
 import extractor
 from agent.loop import run_agent
@@ -25,7 +28,41 @@ def route_node(state: AppState) -> dict:
 
 def log_node(state: AppState) -> dict:
     result, r = extractor.extract(state["text"], now=state.get("now"))
-    return {"extraction": result, "extraction_cost": r.cost_usd}
+    return {
+        "extraction": result,
+        "extraction_cost": r.cost_usd,
+        "note_used": state["text"],
+        "clarify_rounds": 0,
+    }
+
+
+def clarify_node(state: AppState) -> dict:
+    question = state["extraction"].clarification_needed
+    answer = interrupt({"question": question})
+    ans_str = answer.strip() if isinstance(answer, str) else ""
+    if not ans_str or ans_str.lower() == "skip":
+        return {"clarification_skipped": True}
+
+    note = state["note_used"] + "\nClarification: " + ans_str
+    result, r = extractor.extract(note, now=state.get("now"))
+    return {
+        "extraction": result,
+        "extraction_cost": state.get("extraction_cost", 0.0) + r.cost_usd,
+        "note_used": note,
+        "clarify_rounds": state["clarify_rounds"] + 1,
+    }
+
+
+def needs_clarification(state: AppState) -> str:
+    ext = state.get("extraction")
+    if (
+        ext is not None
+        and ext.clarification_needed
+        and state.get("clarify_rounds", 0) < 2
+        and not state.get("clarification_skipped", False)
+    ):
+        return "clarify_node"
+    return "respond_node"
 
 
 def question_node(state: AppState) -> dict:
@@ -46,24 +83,38 @@ def _branch(state: AppState) -> list[str]:
     return ["question_node"]
 
 
+CHECKPOINTER = InMemorySaver()
+
+
 def build():
     g = StateGraph(AppState)
     g.add_node("guard_node", guard_node)
     g.add_node("route_node", route_node)
     g.add_node("log_node", log_node)
+    g.add_node("clarify_node", clarify_node)
     g.add_node("question_node", question_node)
     g.add_node("respond_node", respond_node)
 
     g.add_edge(START, "guard_node")
     g.add_edge("guard_node", "route_node")
     g.add_conditional_edges("route_node", _branch, ["log_node", "question_node"])
-    g.add_edge("log_node", "respond_node")
+    g.add_conditional_edges("log_node", needs_clarification, ["clarify_node", "respond_node"])
+    g.add_conditional_edges("clarify_node", needs_clarification, ["clarify_node", "respond_node"])
     g.add_edge("question_node", "respond_node")
     g.add_edge("respond_node", END)
-    return g.compile()
+    return g.compile(checkpointer=CHECKPOINTER)
 
 
 GRAPH = build()
+
+
+def _format_output(out: dict, thread_id: str) -> dict:
+    interrupts = out.get("__interrupt__") or []
+    pending_question = None
+    if interrupts:
+        val = interrupts[0].value
+        pending_question = val.get("question") if isinstance(val, dict) else val
+    return {**out, "thread_id": thread_id, "pending_question": pending_question}
 
 
 def run(
@@ -71,14 +122,30 @@ def run(
     now: dt.datetime | None = None,
     age_days: int | None = None,
     mode: str = "hybrid",
+    thread_id: str | None = None,
 ) -> dict:
     """Invoke the compiled SwaddleShift LangGraph workflow."""
-    return GRAPH.invoke({
-        "text": text,
-        "now": now,
-        "age_days": age_days,
-        "mode": mode,
-    })
+    tid = thread_id or uuid.uuid4().hex
+    out = GRAPH.invoke(
+        {
+            "text": text,
+            "now": now,
+            "age_days": age_days,
+            "mode": mode,
+            "thread_id": tid,
+        },
+        config={"configurable": {"thread_id": tid}},
+    )
+    return _format_output(out, tid)
+
+
+def resume(thread_id: str, answer: str) -> dict:
+    """Resume an interrupted clarification thread with the caregiver's answer."""
+    out = GRAPH.invoke(
+        Command(resume=answer),
+        config={"configurable": {"thread_id": thread_id}},
+    )
+    return _format_output(out, thread_id)
 
 
 if __name__ == "__main__":

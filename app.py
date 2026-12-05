@@ -23,9 +23,13 @@ if page == "Log":
     st.title("👶 SwaddleShift")
     st.caption("Newborn log & caregiver copilot")
 
-    # Ensure pending and last_result state are initialized
+    # Ensure pending, thread_id, pending_question, and last_result state are initialized
     if "pending" not in st.session_state:
         st.session_state["pending"] = None
+    if "thread_id" not in st.session_state:
+        st.session_state["thread_id"] = None
+    if "pending_question" not in st.session_state:
+        st.session_state["pending_question"] = None
     if "last_result" not in st.session_state:
         st.session_state["last_result"] = None
 
@@ -42,12 +46,16 @@ if page == "Log":
                 now=local_now,
                 age_days=rag_answer._default_age_days(),
             )
+            st.session_state["thread_id"] = out.get("thread_id")
+            st.session_state["pending_question"] = out.get("pending_question")
             if out.get("extraction") is not None:
                 st.session_state["pending"] = (
-                    note.strip(),
+                    out.get("note_used", note.strip()),
                     out["extraction"],
                     out.get("extraction_cost", 0.0),
                 )
+            else:
+                st.session_state["pending"] = None
             st.session_state["last_result"] = {
                 "text": note.strip(),
                 "answer": out.get("answer"),
@@ -71,10 +79,35 @@ if page == "Log":
     # 2. Pending Extraction Card
     if st.session_state.get("pending"):
         pending_note, result, cost = st.session_state["pending"]
+        pending_q = st.session_state.get("pending_question")
         st.divider()
         st.subheader("Pending Extraction")
 
-        if result.clarification_needed:
+        if pending_q:
+            st.warning(f"Clarification needed: {pending_q}")
+            clarify_ans = st.text_input("Clarification", key="clarify_input")
+            c_ans, c_skip = st.columns([1, 1])
+            with c_ans:
+                if st.button("Answer", use_container_width=True):
+                    out = graph_build.resume(st.session_state["thread_id"], clarify_ans)
+                    st.session_state["pending"] = (
+                        out.get("note_used", pending_note),
+                        out["extraction"],
+                        out.get("extraction_cost", cost),
+                    )
+                    st.session_state["pending_question"] = out.get("pending_question")
+                    st.rerun()
+            with c_skip:
+                if st.button("Skip", use_container_width=True):
+                    out = graph_build.resume(st.session_state["thread_id"], "")
+                    st.session_state["pending"] = (
+                        out.get("note_used", pending_note),
+                        out["extraction"],
+                        out.get("extraction_cost", cost),
+                    )
+                    st.session_state["pending_question"] = out.get("pending_question")
+                    st.rerun()
+        elif result.clarification_needed:
             st.warning(f"Clarification needed: {result.clarification_needed}")
 
         st.write(f"**Confidence:** {result.confidence:.2f} | **Cost:** ${cost:.6f}")
@@ -82,14 +115,18 @@ if page == "Log":
 
         col_save, col_discard = st.columns([1, 1])
         with col_save:
-            if st.button("Save", type="primary", use_container_width=True):
+            if st.button("Save", type="primary", use_container_width=True, disabled=bool(pending_q)):
                 db.save(result, raw_text=pending_note, source="ui")
                 st.session_state["pending"] = None
+                st.session_state["thread_id"] = None
+                st.session_state["pending_question"] = None
                 st.success("Entry saved!")
                 st.rerun()
         with col_discard:
             if st.button("Discard", use_container_width=True):
                 st.session_state["pending"] = None
+                st.session_state["thread_id"] = None
+                st.session_state["pending_question"] = None
                 st.rerun()
 
     st.divider()

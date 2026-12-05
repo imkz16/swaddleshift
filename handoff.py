@@ -207,3 +207,4 @@ def handoff_summary(now: dt.datetime | None = None, hours: int = 8) -> dict:
         "stats": stats,
         "fallback": False,
     }
+
